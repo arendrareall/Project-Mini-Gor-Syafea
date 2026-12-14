@@ -390,7 +390,11 @@
                 const staffName = res.data.staff_name || getActiveAdminName();
                 pendingAdminRedirectUrl = null;
                 closeAdminLogoutModal();
-                alert(`✅ Petugas ${staffName} berhasil keluar dan menutup sesi dinas dengan aman.`);
+                await showSyafeaAlert({
+                    type: 'success',
+                    title: 'Sesi Dinas Ditutup',
+                    message: `Petugas ${staffName} berhasil keluar dan menutup sesi dinas dengan aman.`
+                });
 
                 if (targetUrl) {
                     window.location.href = targetUrl;
@@ -575,7 +579,11 @@
             const res = await postAdminJson(url, { status: newStatus });
 
             if (!res.ok) {
-                alert('❌ ' + (res.data.message || 'Gagal memperbarui status pesanan.'));
+                await showSyafeaAlert({
+                    type: 'error',
+                    title: 'Verifikasi Gagal',
+                    message: res.data.message || 'Gagal memperbarui status pesanan.'
+                });
                 if (res.status === 401) window.location.reload();
                 return;
             }
@@ -584,7 +592,11 @@
                 adminOrders = res.data.orders;
             }
             renderAdminOrders();
-            alert(res.data.message || `Status pesanan berhasil diperbarui: ${newStatus}`);
+            showSyafeaAlert({
+                type: newStatus === 'Terverifikasi' ? 'success' : 'warning',
+                title: newStatus === 'Terverifikasi' ? 'Pesanan Di-ACC' : 'Pesanan Ditolak',
+                message: res.data.message || `Status pesanan berhasil diperbarui: ${newStatus}`
+            });
         }
 
         function openProofModal(bookingId) {
@@ -628,16 +640,25 @@
             if (!item) return;
 
             if (item.status && item.status.includes('Ditolak')) {
-                alert('❌ Pesanan ini telah DITOLAK oleh admin. Nota transaksi tidak dapat diterbitkan atau dicetak!');
+                showSyafeaAlert({
+                    type: 'error',
+                    title: 'Nota Dibatalkan',
+                    message: 'Pesanan ini telah DITOLAK oleh admin. Nota transaksi tidak dapat diterbitkan atau dicetak!'
+                });
                 return;
             }
             if (!item.status || !item.status.includes('Terverifikasi')) {
-                alert('⚠️ Pesanan ini masih Pending. Harap klik "ACC / Terima" terlebih dahulu sebelum mencetak nota resmi.');
+                showSyafeaAlert({
+                    type: 'warning',
+                    title: 'Belum Di-ACC Admin',
+                    message: 'Pesanan ini masih Pending. Harap klik "ACC / Terima" terlebih dahulu sebelum mencetak nota resmi.'
+                });
                 return;
             }
 
             window.open(item.receipt_url, '_blank', 'width=650,height=780');
         }
     </script>
+    @include('partials.ui-alert')
 </body>
 </html>

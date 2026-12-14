@@ -337,7 +337,7 @@
     function copyEwallet() {
         const text = document.getElementById('ewalletNumberDisplay').innerText;
         navigator.clipboard.writeText(text);
-        alert("Nomor E-Wallet berhasil disalin: " + text);
+        showSyafeaToast("Nomor E-Wallet berhasil disalin: " + text, 'success');
     }
 
     function updateFileName(input) {
@@ -363,7 +363,11 @@
                 box.classList.add('border-rose-400', 'bg-rose-50/30');
                 box.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
-            alert('⚠️ Wajib mengunggah bukti pembayaran terlebih dahulu sebelum mengirim pesanan!');
+            showSyafeaAlert({
+                type: 'warning',
+                title: 'Bukti Pembayaran Wajib Diunggah',
+                message: 'Silakan lampirkan foto/screenshot bukti pembayaran terlebih dahulu sebelum mengirim pesanan.'
+            });
             return;
         }
 
@@ -395,7 +399,7 @@
                         errMsg = data.errors[firstKey][0];
                     }
                 }
-                alert('❌ ' + errMsg);
+                showSyafeaAlert({ type: 'error', title: 'Pemesanan Gagal', message: errMsg });
                 btn.disabled = false;
                 btn.innerHTML = originalHtml;
                 return;
@@ -412,7 +416,7 @@
                 successModal.classList.add('flex');
             }
         } catch (err) {
-            alert('❌ Terjadi gangguan koneksi ke server. Silakan coba lagi.');
+            showSyafeaAlert({ type: 'error', title: 'Gangguan Koneksi', message: 'Terjadi gangguan koneksi ke server. Silakan coba lagi.' });
             btn.disabled = false;
             btn.innerHTML = originalHtml;
         }

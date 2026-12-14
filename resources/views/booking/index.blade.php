@@ -315,13 +315,19 @@
         renderScheduleTable();
     }
 
-    function showLockedDateAlert(dateStr) {
+    async function showLockedDateAlert(dateStr) {
         if (getActiveMemberName()) return;
 
-        if (confirm(`🔒 Tanggal ${dateStr} Terkunci (Khusus Member)!\n\nSesuai aturan sistem:\n• Tamu biasa hanya dapat memesan slot maksimal 7 hari ke depan.\n• Member Syafea bebas memesan tanggal berapapun tanpa batas waktu.\n\nApakah Anda ingin Masuk / Login sebagai Member sekarang untuk membuka akses tanpa batas?`)) {
-            if (typeof openUnifiedLoginModal === 'function') {
-                openUnifiedLoginModal();
-            }
+        const wantLogin = await showSyafeaConfirm({
+            type: 'lock',
+            title: `Tanggal ${dateStr} Terkunci`,
+            message: "Tamu biasa hanya dapat memesan slot maksimal 7 hari ke depan.\nMember Syafea bebas memesan tanggal berapa pun tanpa batas waktu.\n\nMasuk atau daftar sebagai Member sekarang?",
+            okText: 'Masuk / Daftar Member',
+            cancelText: 'Nanti Saja'
+        });
+
+        if (wantLogin && typeof openUnifiedLoginModal === 'function') {
+            openUnifiedLoginModal();
         }
     }
 
@@ -407,7 +413,7 @@
         const selectedDate = document.getElementById('customDate').value;
         const selectedTime = document.getElementById('customTime').value;
         if (!selectedDate) {
-            alert("⚠️ Silakan pilih tanggal main terlebih dahulu.");
+            showSyafeaAlert({ type: 'warning', title: 'Tanggal Belum Dipilih', message: 'Silakan pilih tanggal main terlebih dahulu.' });
             return;
         }
 
@@ -415,14 +421,14 @@
         today.setHours(0, 0, 0, 0);
         const chosen = new Date(selectedDate + 'T00:00:00');
         if (chosen < today) {
-            alert("⚠️ Tidak dapat memilih tanggal yang sudah lewat.");
+            showSyafeaAlert({ type: 'warning', title: 'Tanggal Tidak Valid', message: 'Tidak dapat memilih tanggal yang sudah lewat.' });
             return;
         }
 
         await refreshBookingsForDate(selectedDate);
 
         if (isScheduleBooked(selectedDate, selectedTime)) {
-            alert("❌ Maaf, jam tersebut bertabrakan dengan jadwal yang sudah dipesan! Silakan pilih jam atau tanggal lain.");
+            showSyafeaAlert({ type: 'error', title: 'Jadwal Bentrok', message: 'Maaf, jam tersebut bertabrakan dengan jadwal yang sudah dipesan! Silakan pilih jam atau tanggal lain.' });
             return;
         }
 
@@ -458,7 +464,7 @@
 
     function bookSpecificSlot(ymdDate, time) {
         if (isScheduleBooked(ymdDate, time)) {
-            alert("❌ Slot ini sudah penuh dipesan pengguna lain.");
+            showSyafeaAlert({ type: 'error', title: 'Slot Penuh', message: 'Slot ini sudah penuh dipesan pengguna lain.' });
             renderScheduleTable();
             return;
         }

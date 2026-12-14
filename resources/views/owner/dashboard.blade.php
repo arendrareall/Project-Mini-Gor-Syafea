@@ -423,7 +423,11 @@
             if (res.ok) {
                 pendingOwnerRedirectUrl = null;
                 closeOwnerLogoutModal();
-                alert('✅ Portal Pemilik GOR berhasil dikunci dan dilogout dengan aman.');
+                await showSyafeaAlert({
+                    type: 'success',
+                    title: 'Portal Pemilik Terkunci',
+                    message: 'Portal Pemilik GOR berhasil dikunci dan dilogout dengan aman.'
+                });
 
                 if (targetUrl) {
                     window.location.href = targetUrl;
@@ -735,7 +739,11 @@
         // ========================================================
         function exportToExcel() {
             if (!ownerFilteredHistory || ownerFilteredHistory.length === 0) {
-                alert("⚠️ Tidak ada data transaksi yang dapat dicetak/diekspor ke Excel.");
+                showSyafeaAlert({
+                    type: 'warning',
+                    title: 'Data Kosong',
+                    message: 'Tidak ada data transaksi yang dapat dicetak atau diekspor ke Excel pada periode ini.'
+                });
                 return;
             }
 
@@ -853,5 +861,6 @@
             document.body.removeChild(link);
         }
     </script>
+    @include('partials.ui-alert')
 </body>
 </html>

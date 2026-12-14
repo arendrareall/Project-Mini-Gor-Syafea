@@ -634,7 +634,11 @@
             if (typeof renderDateStrip === "function") renderDateStrip();
             if (typeof renderScheduleTable === "function") renderScheduleTable();
             closeUnifiedLoginModal();
-            alert('✅ ' + (res.data.message || 'Pendaftaran Member berhasil!'));
+            showSyafeaAlert({
+                type: 'success',
+                title: 'Pendaftaran Member Berhasil',
+                message: res.data.message || 'Akun Member Syafea Anda sudah aktif!'
+            });
         }
 
         function backToRoleSelect() {
@@ -772,7 +776,12 @@
 
             const res = await postJson("{{ route('auth.member.logout') }}", { password });
             if (res.ok) {
-                alert('✅ ' + (res.data.message || 'Berhasil keluar dari akun Member Syafea dengan aman.'));
+                closeMemberLogoutModal();
+                await showSyafeaAlert({
+                    type: 'success',
+                    title: 'Sesi Member Ditutup',
+                    message: res.data.message || 'Berhasil keluar dari akun Member Syafea dengan aman.'
+                });
                 location.reload();
             } else {
                 if (errEl) {
@@ -891,6 +900,7 @@
         }
     </script>
 
+    @include('partials.ui-alert')
     @yield('scripts')
 </body>
 </html>
