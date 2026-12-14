@@ -131,9 +131,9 @@
         <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('booking.index') }}" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-tosca-500 via-cyan-600 to-blue-700 text-white flex items-center justify-center font-black text-xl shadow-md shadow-tosca-500/20 hover:opacity-95 transition-all">
+                    <button type="button" onclick="openAdminLogoutModal('{{ route('booking.index') }}')" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-tosca-500 via-cyan-600 to-blue-700 text-white flex items-center justify-center font-black text-xl shadow-md shadow-tosca-500/20 hover:opacity-95 transition-all" title="Kunci Panel & Ke Beranda">
                         <i class="fa-solid fa-volleyball"></i>
-                    </a>
+                    </button>
                     <div>
                         <span class="font-extrabold text-navy-950 tracking-tight text-lg block leading-none">PANEL PENGELOLA</span>
                         <span class="text-[10px] font-bold text-tosca-600 tracking-widest uppercase">MINI GOR SYAFEA</span>
@@ -149,12 +149,12 @@
                     <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-all flex items-center gap-1.5" title="Kunci Kembali">
                         <i class="fa-solid fa-lock"></i> <span class="hidden sm:inline">Kunci Panel</span>
                     </button>
-                    <a href="{{ route('booking.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+                    <button type="button" onclick="openAdminLogoutModal('{{ route('booking.index') }}')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-all flex items-center gap-1.5" title="Kunci Sesi & Kembali ke Beranda">
                         <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Beranda</span>
-                    </a>
-                    <a href="{{ route('owner.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-tosca-700 bg-tosca-50 border border-tosca-100 hover:bg-tosca-100 transition-all flex items-center gap-1.5">
+                    </button>
+                    <button type="button" onclick="openAdminLogoutModal('{{ route('owner.index') }}')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-tosca-700 bg-tosca-50 border border-tosca-100 hover:bg-tosca-100 transition-all flex items-center gap-1.5" title="Kunci Sesi & Buka Portal Pemilik">
                         <i class="fa-solid fa-chart-line"></i> <span class="hidden sm:inline">Portal Pemilik</span>
-                    </a>
+                    </button>
                 </nav>
             </div>
         </header>
@@ -296,11 +296,14 @@
             loadAdminOrders();
         }
 
+        let pendingAdminRedirectUrl = null;
+
         function logoutAdmin() {
-            openAdminLogoutModal();
+            openAdminLogoutModal(null);
         }
 
-        function openAdminLogoutModal() {
+        function openAdminLogoutModal(redirectUrl = null) {
+            pendingAdminRedirectUrl = redirectUrl;
             const modal = document.getElementById('adminLogoutModal');
             const passInput = document.getElementById('inputAdminLogoutPass');
             const nameEl = document.getElementById('adminLogoutStaffName');
@@ -316,6 +319,7 @@
         }
 
         function closeAdminLogoutModal() {
+            pendingAdminRedirectUrl = null;
             const modal = document.getElementById('adminLogoutModal');
             if (modal) {
                 modal.classList.remove('flex');
@@ -330,9 +334,19 @@
 
             if (pass === ADMIN_CREDENTIALS.password) {
                 const staffName = getActiveAdminName();
+                const targetUrl = pendingAdminRedirectUrl;
+                pendingAdminRedirectUrl = null;
+
                 sessionStorage.removeItem('admin_logged_in');
                 sessionStorage.removeItem('admin_staff_name');
                 closeAdminLogoutModal();
+                alert(`✅ Petugas ${staffName} berhasil keluar dan menutup sesi dinas dengan aman.`);
+
+                if (targetUrl) {
+                    window.location.href = targetUrl;
+                    return;
+                }
+
                 document.getElementById('adminContent').style.display = 'none';
                 document.getElementById('adminUser').value = '';
                 document.getElementById('adminPass').value = '';
@@ -341,7 +355,6 @@
                 const errLoginEl = document.getElementById('loginError');
                 if (errLoginEl) errLoginEl.remove();
                 document.getElementById('adminLoginModal').style.display = 'flex';
-                alert(`✅ Petugas ${staffName} berhasil keluar dan menutup sesi dinas dengan aman.`);
             } else {
                 if (errEl) errEl.classList.remove('hidden');
                 document.getElementById('inputAdminLogoutPass').value = '';
