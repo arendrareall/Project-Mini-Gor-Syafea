@@ -124,6 +124,40 @@
         </div>
     </div>
 
+    <!-- MODAL LIHAT BUKTI PEMBAYARAN PELANGGAN -->
+    <div id="proofModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-2xl relative space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-tosca-50 text-tosca-600 border border-tosca-200 flex items-center justify-center">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-black text-navy-950">Bukti Pembayaran Penyewa</h3>
+                        <p id="proofModalMeta" class="text-[11px] text-slate-500">ID Transaksi</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeProofModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3 text-xs space-y-1.5">
+                <div class="flex justify-between"><span class="text-slate-500">Metode Bayar:</span><strong id="proofMethod" class="text-navy-950 uppercase">-</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">No. WA / Telp:</span><strong id="proofPhone" class="text-navy-950">-</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Nama Berkas:</span><strong id="proofFileName" class="text-tosca-700 truncate max-w-[200px]">-</strong></div>
+            </div>
+
+            <div id="proofImageWrapper" class="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-center max-h-72 overflow-y-auto">
+                <!-- Preview gambar diisi via JS -->
+            </div>
+
+            <button type="button" onclick="closeProofModal()" class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all">
+                Tutup Pratinjau
+            </button>
+        </div>
+    </div>
+
     <!-- KONTEN ADMIN (TERSEMBUNYI SAMPAI LOGIN BERHASIL) -->
     <div id="adminContent" style="display:none;" class="flex-grow flex flex-col justify-between">
 
@@ -506,18 +540,30 @@
                     `;
                 }
 
-                // Tombol cetak nota (jika ditolak, dinonaktifkan)
-                const printButtonHtml = isRejected ? `
-                    <button type="button" disabled class="px-3 py-1.5 bg-slate-100 text-slate-400 font-bold text-xs rounded-xl border border-slate-200 flex items-center gap-1.5 cursor-not-allowed opacity-60" title="Pesanan berstatus Ditolak tidak dapat mencetak nota">
-                        <i class="fa-solid fa-ban text-rose-400"></i>
-                        <span>Nota Dibatalkan</span>
-                    </button>
-                ` : `
-                    <button type="button" onclick="printAdminReceipt(${originalIndex})" class="px-3 py-1.5 bg-gradient-to-r from-slate-100 to-cyan-50 hover:from-cyan-100 hover:to-blue-100 text-slate-800 hover:text-navy-950 font-bold text-xs rounded-xl border border-slate-300 hover:border-cyan-300 flex items-center gap-1.5 transition-all shadow-xs" title="Cetak Nota Transaksi Resmi">
-                        <i class="fa-solid fa-print text-cyan-600"></i>
-                        <span>Cetak Nota</span>
-                    </button>
-                `;
+                // Tombol cetak nota: HANYA aktif jika pesanan sudah Terverifikasi / ACC oleh Admin
+                let printButtonHtml = '';
+                if (isRejected) {
+                    printButtonHtml = `
+                        <button type="button" disabled class="px-3 py-1.5 bg-slate-100 text-slate-400 font-bold text-xs rounded-xl border border-slate-200 flex items-center gap-1.5 cursor-not-allowed opacity-60" title="Pesanan berstatus Ditolak tidak dapat mencetak nota">
+                            <i class="fa-solid fa-ban text-rose-400"></i>
+                            <span>Nota Dibatalkan</span>
+                        </button>
+                    `;
+                } else if (!isVerified) {
+                    printButtonHtml = `
+                        <button type="button" disabled class="px-3 py-1.5 bg-slate-100 text-slate-400 font-bold text-xs rounded-xl border border-slate-200 flex items-center gap-1.5 cursor-not-allowed opacity-70" title="ACC pembayaran terlebih dahulu untuk mencetak nota resmi">
+                            <i class="fa-solid fa-lock text-amber-500"></i>
+                            <span>ACC Dulu</span>
+                        </button>
+                    `;
+                } else {
+                    printButtonHtml = `
+                        <button type="button" onclick="printAdminReceipt(${originalIndex})" class="px-3 py-1.5 bg-gradient-to-r from-slate-100 to-cyan-50 hover:from-cyan-100 hover:to-blue-100 text-slate-800 hover:text-navy-950 font-bold text-xs rounded-xl border border-slate-300 hover:border-cyan-300 flex items-center gap-1.5 transition-all shadow-xs" title="Cetak Nota Transaksi Resmi">
+                            <i class="fa-solid fa-print text-cyan-600"></i>
+                            <span>Cetak Nota</span>
+                        </button>
+                    `;
+                }
 
                 tbody.innerHTML += `
                     <tr class="${rowClass}">
@@ -525,7 +571,7 @@
                             <div class="flex items-center gap-1.5 mb-1">
                                 <span class="font-bold text-navy-950">${item.id}</span>
                                 ${isMember ? `
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-xs uppercase tracking-wider ${isPending ? 'animate-pulse' : ''}">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shadow-xs uppercase tracking-wider">
                                         <i class="fa-solid fa-crown text-[9px]"></i> Prioritas Member
                                     </span>
                                 ` : `
@@ -543,7 +589,7 @@
                         </td>
                         <td class="py-3.5 px-4 font-bold text-navy-950">${item.price}</td>
                         <td class="py-3.5 px-4">
-                            <button type="button" class="px-2.5 py-1 text-xs font-semibold text-tosca-700 bg-tosca-50 border border-tosca-200 rounded-lg hover:bg-tosca-100 flex items-center gap-1" onclick="alert('Bukti pembayaran pelanggan terlampir: ${item.method || 'QRIS'}')">
+                            <button type="button" class="px-2.5 py-1 text-xs font-semibold text-tosca-700 bg-tosca-50 border border-tosca-200 rounded-lg hover:bg-tosca-100 flex items-center gap-1" onclick="openProofModal(${originalIndex})">
                                 <i class="fa-solid fa-image"></i> <span>Lihat Bukti</span>
                             </button>
                         </td>
@@ -582,6 +628,42 @@
             }
         }
 
+        function openProofModal(index) {
+            let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
+            const item = history[index];
+            if (!item) return;
+
+            document.getElementById('proofModalMeta').innerText = `${item.id} • ${item.name || item.type}`;
+            document.getElementById('proofMethod').innerText = (item.method || 'QRIS').toUpperCase();
+            document.getElementById('proofPhone').innerText = item.phone || '-';
+            document.getElementById('proofFileName').innerText = item.proof_name || 'Lampiran Transaksi';
+
+            const wrapper = document.getElementById('proofImageWrapper');
+            if (item.proof_image) {
+                wrapper.innerHTML = `<img src="${item.proof_image}" alt="Bukti Pembayaran" class="mx-auto rounded-xl max-h-60 object-contain shadow-xs">`;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="py-6 text-slate-400 space-y-1.5">
+                        <i class="fa-solid fa-file-circle-check text-3xl text-tosca-500"></i>
+                        <p class="text-xs font-semibold text-slate-600">Bukti Pembayaran Terlampir (${(item.method || 'QRIS').toUpperCase()})</p>
+                        <p class="text-[11px] text-slate-400">Data sampel bawaan / tanpa gambar pratinjau</p>
+                    </div>
+                `;
+            }
+
+            const modal = document.getElementById('proofModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProofModal() {
+            const modal = document.getElementById('proofModal');
+            if (modal) {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
         // Fitur 3.3 Cetak Nota Pembayaran (Sisi Admin)
         function printAdminReceipt(index) {
             let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
@@ -590,9 +672,13 @@
 
             const adminName = getActiveAdminName();
 
-            // Validasi: Jika status ditolak, tidak dapat mencetak nota
+            // Validasi: Jika status ditolak atau belum di-ACC, tidak dapat mencetak nota
             if (item.status && item.status.includes('Ditolak')) {
                 alert('❌ Pesanan ini telah DITOLAK oleh admin. Nota transaksi tidak dapat diterbitkan atau dicetak!');
+                return;
+            }
+            if (!item.status || !item.status.includes('Terverifikasi')) {
+                alert('⚠️ Pesanan ini masih Pending. Harap klik "ACC / Terima" terlebih dahulu sebelum mencetak nota resmi.');
                 return;
             }
 

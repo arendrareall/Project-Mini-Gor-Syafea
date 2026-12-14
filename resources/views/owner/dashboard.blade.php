@@ -435,9 +435,10 @@
                     name: "Budi Santoso",
                     schedule: "06-05-2026 (08:00 - 11:00)",
                     type: "Member Syafea",
-                    price: "Rp 50.000",
+                    price: "Rp 40.000",
                     method: "QRIS",
                     status: "Aktif / Terverifikasi",
+                    isMember: true,
                     verified_by: "Ariel Arendra"
                 },
                 {
@@ -446,9 +447,10 @@
                     name: "Tim PB Djarum Muda",
                     schedule: "14-05-2026 (16:00 - 19:00)",
                     type: "Member Syafea",
-                    price: "Rp 100.000",
+                    price: "Rp 40.000",
                     method: "TRANSFER BANK BCA",
                     status: "Aktif / Terverifikasi",
+                    isMember: true,
                     verified_by: "Ariel Arendra"
                 },
                 {
@@ -457,9 +459,10 @@
                     name: "Komunitas Voli Rungkut",
                     schedule: "25-05-2026 (19:00 - 22:00)",
                     type: "Tamu (Regular)",
-                    price: "Rp 150.000",
+                    price: "Rp 50.000",
                     method: "QRIS",
                     status: "Aktif / Terverifikasi",
+                    isMember: false,
                     verified_by: "Ariel Arendra"
                 },
                 {
@@ -471,17 +474,19 @@
                     price: "Rp 50.000",
                     method: "TRANSFER BANK BCA",
                     status: "Aktif / Terverifikasi",
+                    isMember: false,
                     verified_by: "Ariel Arendra"
                 },
                 {
                     id: "#GOR-1055",
                     date: "06-06-2026",
                     name: "Ariel Arendra",
-                    schedule: "06-06-2026 (08:00 - 11:00)",
+                    schedule: "06-06-2026 (08:00 - 10:00)",
                     type: "Member Syafea",
-                    price: "Rp 100.000",
+                    price: "Rp 28.000",
                     method: "QRIS",
                     status: "Aktif / Terverifikasi",
+                    isMember: true,
                     verified_by: "Ariel Arendra"
                 },
                 {
@@ -490,38 +495,37 @@
                     name: "Fajar Alfian & Rekan",
                     schedule: "18-06-2026 (16:00 - 19:00)",
                     type: "Member Syafea",
-                    price: "Rp 100.000",
+                    price: "Rp 40.000",
                     method: "MANDIRI TRANSFER",
                     status: "Aktif / Terverifikasi",
+                    isMember: true,
                     verified_by: "Ariel Arendra"
                 },
                 {
                     id: "#GOR-1077",
                     date: "10-07-2026",
                     name: "PB Tangkas Syafea",
-                    schedule: "10-07-2026 (19:00 - 22:00)",
+                    schedule: "10-07-2026 (19:00 - 20:00)",
                     type: "Member Syafea",
-                    price: "Rp 150.000",
+                    price: "Rp 15.000",
                     method: "QRIS",
                     status: "Aktif / Terverifikasi",
-                    verified_by: "Ariel Arendra"
-                },
-                {
-                    id: "#GOR-8821",
-                    date: "{{ date('d-m-Y') }}",
-                    name: "Budi Santoso",
-                    schedule: "{{ date('d-m-Y') }} (08:00 - 11:00)",
-                    type: "Member Syafea",
-                    price: "Rp 50.000",
-                    method: "QRIS",
-                    status: "Aktif / Terverifikasi",
+                    isMember: true,
                     verified_by: "Ariel Arendra"
                 }
             ];
 
-            if (!history || history.length < 3) {
+            if (!history || history.length === 0) {
                 history = sampleHistory;
                 localStorage.setItem('syafea_history', JSON.stringify(history));
+                localStorage.setItem('syafea_owner_seeded', 'true');
+            } else if (!localStorage.getItem('syafea_owner_seeded')) {
+                // Gabungkan data historis Mei-Juni tanpa menimpa booking baru milik pengguna
+                const existingIds = new Set(history.map(h => h.id));
+                const missingSamples = sampleHistory.filter(s => !existingIds.has(s.id));
+                history = [...history, ...missingSamples];
+                localStorage.setItem('syafea_history', JSON.stringify(history));
+                localStorage.setItem('syafea_owner_seeded', 'true');
             }
 
             ownerAllHistory = history;

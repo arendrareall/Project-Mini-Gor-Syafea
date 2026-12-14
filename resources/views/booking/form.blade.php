@@ -242,7 +242,7 @@
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Unggah Bukti Pembayaran <span class="text-rose-500">*</span>
                 </label>
-                <div class="border-2 border-dashed border-slate-300 hover:border-tosca-500 rounded-2xl bg-slate-50 hover:bg-tosca-50/20 p-5 text-center cursor-pointer transition-all" onclick="document.getElementById('fileInput').click()">
+                <div id="proofUploadBox" class="border-2 border-dashed border-slate-300 hover:border-tosca-500 rounded-2xl bg-slate-50 hover:bg-tosca-50/20 p-5 text-center cursor-pointer transition-all" onclick="document.getElementById('fileInput').click()">
                     <input type="file" name="payment_proof" id="fileInput" class="hidden" accept="image/*" onchange="updateFileName(this)">
                     <div class="w-11 h-11 bg-white border border-slate-200 text-tosca-600 rounded-xl inline-flex items-center justify-center mb-2 shadow-sm">
                         <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
@@ -362,30 +362,97 @@
         alert("Nomor E-Wallet berhasil disalin: " + text);
     }
 
+    let uploadedProofDataUrl = null;
+    let uploadedProofName = '';
+
     function updateFileName(input) {
         const textElement = document.getElementById('fileNameText');
+        const box = document.getElementById('proofUploadBox');
         if (input.files && input.files[0]) {
-            textElement.innerHTML = `<span class="text-tosca-600 font-bold"><i class="fa-solid fa-file-check mr-1"></i> ${input.files[0].name}</span>`;
+            const file = input.files[0];
+            uploadedProofName = file.name;
+            textElement.innerHTML = `<span class="text-tosca-600 font-bold"><i class="fa-solid fa-file-check mr-1"></i> ${file.name}</span>`;
+            if (box) {
+                box.classList.remove('border-rose-400', 'bg-rose-50/30');
+                box.classList.add('border-tosca-400', 'bg-tosca-50/20');
+            }
+
+            // Kompres preview ringan agar aman disimpan di localStorage & bisa dilihat admin
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxW = 480;
+                    const scale = Math.min(1, maxW / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    uploadedProofDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
         }
+    }
+
+    function parseTimeRangeForm(str) {
+        if (!str) return null;
+        const m = str.match(/(\d{2})[:.](\d{2})\s*-\s*(\d{2})[:.](\d{2})/);
+        if (!m) return null;
+        return { start: parseInt(m[1], 10) * 60 + parseInt(m[2], 10), end: parseInt(m[3], 10) * 60 + parseInt(m[4], 10) };
     }
 
     function handleSubmitBooking(e) {
         e.preventDefault();
+
+        const fileInput = document.getElementById('fileInput');
+        const box = document.getElementById('proofUploadBox');
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            if (box) {
+                box.classList.add('border-rose-400', 'bg-rose-50/30');
+                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            alert('⚠️ Wajib mengunggah bukti pembayaran terlebih dahulu sebelum mengirim pesanan!');
+            return;
+        }
         
         let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
+        const targetRange = parseTimeRangeForm(activeBooking.time);
+        const alreadyBooked = history.some(item => {
+            if (!item.schedule || !item.schedule.includes(activeBooking.date)) return false;
+            if (item.status && item.status.includes('Ditolak')) return false;
+            const itemRange = parseTimeRangeForm(item.schedule);
+            if (targetRange && itemRange) {
+                return targetRange.start < itemRange.end && targetRange.end > itemRange.start;
+            }
+            return item.schedule.includes(activeBooking.time);
+        });
+
+        if (alreadyBooked) {
+            alert('❌ Maaf, slot jadwal ini sudah dipesan oleh pengguna lain. Silakan pilih jadwal lain.');
+            window.location.href = "{{ route('booking.index') }}";
+            return;
+        }
+
         const newId = "#GOR-" + Math.floor(1000 + Math.random() * 9000);
         const todayStr = new Date().toLocaleDateString('id-ID');
         const currentName = document.getElementById('fullName').value.trim() || "Penyewa";
+        const currentPhone = document.getElementById('phone').value.trim() || "-";
         const currentMethod = document.getElementById('paymentMethodSelect').value;
 
         const orderItem = {
             id: newId,
             date: todayStr,
             name: currentName,
+            phone: currentPhone,
             schedule: `${activeBooking.date} (${activeBooking.time})`,
             type: activeBooking.type,
             price: activeBooking.price,
             method: currentMethod,
+            proof_name: uploadedProofName || fileInput.files[0].name,
+            proof_image: uploadedProofDataUrl || null,
             status: "Pending Verifikasi", // SEMUA pesanan (Member maupun Tamu) wajib menunggu verifikasi / ACC admin terlebih dahulu
             isMember: !!activeBooking.isMember,
             verified_by: "-"
