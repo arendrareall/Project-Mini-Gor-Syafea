@@ -22,25 +22,74 @@
     </div>
 
     <!-- HERO SECTION DENGAN GRADASI TOSCA - BIRU - NAVY -->
-    <section class="bg-gradient-to-br from-navy-950 via-slate-900 to-blue-950 text-white p-8 sm:p-12 text-center rounded-3xl relative overflow-hidden shadow-xl border border-slate-800">
+    <section class="bg-gradient-to-br from-navy-950 via-slate-900 to-blue-950 text-white p-7 sm:p-12 text-center rounded-3xl relative overflow-hidden shadow-xl border border-slate-800">
         <!-- Background Lighting Orbs -->
-        <div class="absolute -top-12 -left-12 w-48 h-48 bg-tosca-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -top-16 -left-16 w-56 h-56 bg-tosca-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -right-16 w-56 h-56 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 max-w-2xl mx-auto space-y-4">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-tosca-500/10 text-tosca-300 border border-tosca-500/30 text-xs font-bold tracking-wide uppercase">
+        <div class="relative z-10 max-w-3xl mx-auto space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-tosca-500/10 text-tosca-300 border border-tosca-500/30 text-xs font-bold tracking-wide uppercase">
                 <span class="w-2 h-2 rounded-full bg-tosca-400 animate-pulse"></span> Sistem Informasi Pencatatan Penyewaan
             </div>
             <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
                 PENYEWAAN LAPANGAN <br>
                 <span class="bg-gradient-to-r from-tosca-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">MINI GOR SYAFEA</span>
             </h1>
-            <p class="text-sm font-medium text-slate-300">
-                <strong class="text-white">Jam Operasional: 08.00 - 22.00 WIB</strong> — 
-                <span>Tersedia paket 3 jam hemat atau sewa per jam untuk badminton & voli.</span>
+            <p class="text-sm sm:text-base font-medium text-slate-300 max-w-xl mx-auto leading-relaxed">
+                <strong class="text-white">Jam Operasional: 08.00 - 22.00 WIB</strong> — Tersedia paket 3 jam hemat atau sewa per jam untuk badminton &amp; voli dengan konfirmasi cepat.
             </p>
+
+            <!-- Feature Highlights & Quick CTA -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200 font-semibold backdrop-blur-xs">
+                    <i class="fa-solid fa-clock text-tosca-400"></i> 08.00 – 22.00 WIB
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200 font-semibold backdrop-blur-xs">
+                    <i class="fa-solid fa-crown text-amber-400"></i> Diskon &amp; Custom Jam Member
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200 font-semibold backdrop-blur-xs">
+                    <i class="fa-solid fa-qrcode text-cyan-400"></i> Bayar QRIS &amp; Transfer
+                </span>
+            </div>
+
+            <div class="pt-1">
+                <a href="#jadwal" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-tosca-500 via-cyan-500 to-blue-600 hover:opacity-95 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-tosca-500/25 transition-all">
+                    <i class="fa-solid fa-calendar-check"></i> Pilih Slot Jadwal Sekarang
+                </a>
+            </div>
         </div>
     </section>
+
+    <!-- RINGKASAN TARIF & KETENTUAN SINGKAT -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="white-card p-4 flex items-center gap-3.5 hover:border-tosca-300 transition-all">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-tosca-50 to-cyan-100 text-tosca-600 border border-tosca-200 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-bolt text-lg"></i>
+            </div>
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sewa Per Jam</span>
+                <div class="text-sm font-black text-navy-950">Rp 20.000 <span class="text-[11px] font-bold text-tosca-600">/ Rp 15rb Member</span></div>
+            </div>
+        </div>
+        <div class="white-card p-4 flex items-center gap-3.5 hover:border-cyan-300 transition-all">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-50 to-blue-100 text-cyan-600 border border-cyan-200 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-star text-lg"></i>
+            </div>
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Paket 3 Jam Hemat</span>
+                <div class="text-sm font-black text-navy-950">Rp 50.000 <span class="text-[11px] font-bold text-tosca-600">/ Rp 40rb Member</span></div>
+            </div>
+        </div>
+        <div class="white-card p-4 flex items-center gap-3.5 hover:border-amber-300 transition-all">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-50 to-orange-100 text-amber-600 border border-amber-200 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-calendar-days text-lg"></i>
+            </div>
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Batas Tanggal Main</span>
+                <div class="text-sm font-black text-navy-950">7 Hari Tamu <span class="text-[11px] font-bold text-amber-600">/ Bebas Member</span></div>
+            </div>
+        </div>
+    </div>
 
     <!-- KONTROL KHUSUS MEMBER: PANEL CUSTOM JADWAL -->
     <div id="memberScheduleControl" class="hidden white-card p-5 sm:p-6 border border-tosca-200 bg-gradient-to-r from-tosca-50/50 to-cyan-50/50 glow-effect-tosca">
@@ -134,7 +183,7 @@
                 <div id="dateStripLegend"></div>
             </div>
             <!-- Horizontal Scrollable Date Strip -->
-            <div id="dateStripContainer" class="flex items-stretch gap-2.5 overflow-x-auto py-1 scroll-smooth">
+            <div id="dateStripContainer" class="flex items-stretch gap-2.5 overflow-x-auto py-2 px-1 scroll-smooth custom-scrollbar">
                 <!-- Diisi via JavaScript -->
             </div>
         </div>
