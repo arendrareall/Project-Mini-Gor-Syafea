@@ -21,6 +21,7 @@ Route::post('/pemesanan', [BookingController::class, 'store'])->name('booking.st
 
 // Rute Autentikasi Terpadu (Member, Admin, Pemilik)
 Route::post('/login/member', [AuthController::class, 'loginMember'])->name('auth.member.login');
+Route::post('/register/member', [AuthController::class, 'registerMember'])->name('auth.member.register');
 Route::post('/logout/member', [AuthController::class, 'logoutMember'])->name('auth.member.logout');
 
 Route::post('/admin/login', [AuthController::class, 'loginAdmin'])->name('auth.admin.login');

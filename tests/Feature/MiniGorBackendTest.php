@@ -65,6 +65,43 @@ class MiniGorBackendTest extends TestCase
         $this->postJson('/logout/member', ['password' => 'member123'])->assertOk();
     }
 
+    public function test_member_can_register_login_and_logout_with_custom_password(): void
+    {
+        // Unregistered login is rejected
+        $this->postJson('/login/member', [
+            'identity' => 'Member Baru',
+            'password' => 'member123',
+        ])->assertStatus(422);
+
+        // Register new member with custom password
+        $this->postJson('/register/member', [
+            'name' => 'Shabrina Putri',
+            'phone' => '081999888777',
+            'email' => 'shabrina@syafea.test',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertCreated()->assertJson(['member_name' => 'Shabrina Putri']);
+
+        // Duplicate email rejected
+        $this->postJson('/register/member', [
+            'name' => 'Shabrina Duplicate',
+            'phone' => '081999888111',
+            'email' => 'shabrina@syafea.test',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertStatus(422);
+
+        // Logout requires custom password
+        $this->postJson('/logout/member', ['password' => 'member123'])->assertStatus(422);
+        $this->postJson('/logout/member', ['password' => 'rahasia123'])->assertOk();
+
+        // Login with phone/email + custom password succeeds
+        $this->postJson('/login/member', [
+            'identity' => '081999888777',
+            'password' => 'rahasia123',
+        ])->assertOk()->assertJson(['member_name' => 'Shabrina Putri']);
+    }
+
     public function test_booking_requires_proof_prevents_time_overlap_and_admin_workflow(): void
     {
         Storage::fake('public');
