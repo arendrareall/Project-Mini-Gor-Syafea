@@ -166,14 +166,8 @@
 
 @section('scripts')
 <script>
-    const standardSlots = [
-        "08:00 - 11:00 (Paket 3 Jam)",
-        "13:00 - 16:00 (Paket 3 Jam)",
-        "16:00 - 19:00 (Paket 3 Jam)",
-        "19:00 - 22:00 (Paket 3 Jam)",
-        "08:00 - 09:00 (Per Jam)",
-        "09:00 - 10:00 (Per Jam)"
-    ];
+    const standardSlots = @json($standardSlots);
+    let activeBookings = @json($initialBookings);
 
     const indonesianDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const indonesianMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -182,6 +176,10 @@
         renderDateStrip();
         renderScheduleTable();
     });
+
+    function getActiveMemberName() {
+        return (window.APP_AUTH && window.APP_AUTH.memberName) ? window.APP_AUTH.memberName : null;
+    }
 
     function formatYMD(d) {
         const y = d.getFullYear();
@@ -198,12 +196,11 @@
 
         const dateInputEl = document.getElementById('tableDateFilter');
         const selectedYMD = dateInputEl ? dateInputEl.value : formatYMD(new Date());
-        const isMember = localStorage.getItem('syafea_member');
+        const isMember = !!getActiveMemberName();
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // Update Legend Keterangan
         if (stripLegend) {
             if (isMember) {
                 stripLegend.innerHTML = `
@@ -237,12 +234,9 @@
             const dateFormatted = `${dayNum} ${monthName} ${currentDay.getFullYear()}`;
             const isToday = (i === 0);
             const isSelected = (ymd === selectedYMD);
-
-            // Jika bukan member, hari ke-8 dan seterusnya (> 7 hari) terkunci dan abu-abu
             const isLocked = (!isMember && i > 7);
 
             if (isLocked) {
-                // Tampilan Abu-Abu untuk yang seminggu lewat (Catatan Shabrina IT)
                 html += `
                     <button type="button" onclick="showLockedDateAlert('${dateFormatted}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border border-slate-200 bg-slate-100/80 text-slate-400 opacity-60 hover:opacity-90 hover:border-slate-300 transition-all text-center cursor-not-allowed group relative flex flex-col justify-between" title="Terkunci: Hanya Member Syafea yang bisa booking tanggal ini">
                         <div>
@@ -256,59 +250,73 @@
                         </div>
                     </button>
                 `;
+            } else if (isSelected) {
+                html += `
+                    <button type="button" onclick="selectDateFromStrip('${ymd}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border-2 border-tosca-500 bg-gradient-to-tr from-tosca-600 via-cyan-600 to-blue-600 text-white shadow-md shadow-tosca-500/30 scale-[1.02] text-center transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="block text-[10px] font-extrabold text-tosca-100 uppercase tracking-wider">${isToday ? 'Hari Ini' : dayName}</span>
+                            <span class="block text-sm font-black text-white my-0.5">${dayNum} ${monthName}</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="inline-flex items-center justify-center gap-1 text-[9px] font-black text-white bg-white/20 px-1.5 py-0.5 rounded-md w-full">
+                                <i class="fa-solid fa-check text-[8px]"></i> Dipilih
+                            </span>
+                        </div>
+                    </button>
+                `;
             } else {
-                // Avail untuk diklik
-                if (isSelected) {
-                    html += `
-                        <button type="button" onclick="selectDateFromStrip('${ymd}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border-2 border-tosca-500 bg-gradient-to-tr from-tosca-600 via-cyan-600 to-blue-600 text-white shadow-md shadow-tosca-500/30 scale-[1.02] text-center transition-all flex flex-col justify-between">
-                            <div>
-                                <span class="block text-[10px] font-extrabold text-tosca-100 uppercase tracking-wider">${isToday ? 'Hari Ini' : dayName}</span>
-                                <span class="block text-sm font-black text-white my-0.5">${dayNum} ${monthName}</span>
-                            </div>
-                            <div class="mt-1">
-                                <span class="inline-flex items-center justify-center gap-1 text-[9px] font-black text-white bg-white/20 px-1.5 py-0.5 rounded-md w-full">
-                                    <i class="fa-solid fa-check text-[8px]"></i> Dipilih
-                                </span>
-                            </div>
-                        </button>
-                    `;
-                } else {
-                    html += `
-                        <button type="button" onclick="selectDateFromStrip('${ymd}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border border-slate-200 bg-white hover:border-tosca-400 hover:bg-tosca-50/40 text-slate-700 shadow-xs hover:shadow-sm text-center transition-all group flex flex-col justify-between">
-                            <div>
-                                <span class="block text-[10px] font-bold text-slate-500 group-hover:text-tosca-600 uppercase tracking-wider">${isToday ? 'Hari Ini' : dayName}</span>
-                                <span class="block text-sm font-extrabold text-navy-950 group-hover:text-tosca-700 my-0.5">${dayNum} ${monthName}</span>
-                            </div>
-                            <div class="mt-1">
-                                <span class="inline-flex items-center justify-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md w-full">
-                                    <i class="fa-solid fa-circle text-[5px] text-emerald-500"></i> Avail
-                                </span>
-                            </div>
-                        </button>
-                    `;
-                }
+                html += `
+                    <button type="button" onclick="selectDateFromStrip('${ymd}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border border-slate-200 bg-white hover:border-tosca-400 hover:bg-tosca-50/40 text-slate-700 shadow-xs hover:shadow-sm text-center transition-all group flex flex-col justify-between">
+                        <div>
+                            <span class="block text-[10px] font-bold text-slate-500 group-hover:text-tosca-600 uppercase tracking-wider">${isToday ? 'Hari Ini' : dayName}</span>
+                            <span class="block text-sm font-extrabold text-navy-950 group-hover:text-tosca-700 my-0.5">${dayNum} ${monthName}</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="inline-flex items-center justify-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md w-full">
+                                <i class="fa-solid fa-circle text-[5px] text-emerald-500"></i> Avail
+                            </span>
+                        </div>
+                    </button>
+                `;
             }
         }
         stripContainer.innerHTML = html;
     }
 
-    function selectDateFromStrip(ymd) {
+    async function refreshBookingsForDate(ymd) {
+        try {
+            const resp = await fetch(`{{ route('booking.schedule') }}?date=${encodeURIComponent(ymd)}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (resp.ok) {
+                const payload = await resp.json();
+                activeBookings = activeBookings.filter(b => b.booking_date !== ymd).concat(payload.bookings || []);
+            }
+        } catch (e) {
+            // Fallback ke initialBookings jika koneksi terputus
+        }
+    }
+
+    async function selectDateFromStrip(ymd) {
         const dateInputEl = document.getElementById('tableDateFilter');
         if (dateInputEl) {
             dateInputEl.value = ymd;
         }
         renderDateStrip();
+        await refreshBookingsForDate(ymd);
         renderScheduleTable();
     }
 
-    function handleDateInputChange(ymd) {
+    async function handleDateInputChange(ymd) {
         renderDateStrip();
+        if (ymd) {
+            await refreshBookingsForDate(ymd);
+        }
         renderScheduleTable();
     }
 
     function showLockedDateAlert(dateStr) {
-        const isMember = localStorage.getItem('syafea_member');
-        if (isMember) return;
+        if (getActiveMemberName()) return;
 
         if (confirm(`🔒 Tanggal ${dateStr} Terkunci (Khusus Member)!\n\nSesuai aturan sistem:\n• Tamu biasa hanya dapat memesan slot maksimal 7 hari ke depan.\n• Member Syafea bebas memesan tanggal berapapun tanpa batas waktu.\n\nApakah Anda ingin Masuk / Login sebagai Member sekarang untuk membuka akses tanpa batas?`)) {
             if (typeof openUnifiedLoginModal === 'function') {
@@ -319,29 +327,25 @@
 
     function renderScheduleTable() {
         const dateInputEl = document.getElementById('tableDateFilter');
-        const dateInput = dateInputEl.value;
-        const formattedDate = dateInput ? dateInput.split('-').reverse().join('-') : "{{ date('d-m-Y') }}";
+        const dateInput = dateInputEl.value || formatYMD(new Date());
+        const formattedDate = dateInput.split('-').reverse().join('-');
         const tbody = document.getElementById('scheduleTableBody');
-        const isMember = localStorage.getItem('syafea_member');
+        const isMember = !!getActiveMemberName();
         const limitBadge = document.getElementById('bookingLimitBadge');
-        let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
 
-        // Hitung batas 7 hari untuk Tamu / Non-Member
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const maxGuest = new Date(today);
         maxGuest.setDate(today.getDate() + 7);
 
-        const chosenDate = dateInput ? new Date(dateInput + 'T00:00:00') : today;
+        const chosenDate = new Date(dateInput + 'T00:00:00');
         let isOutOfGuestLimit = false;
 
         if (isMember) {
-            // Member: Bebas booking tanggal berapapun
             dateInputEl.removeAttribute('min');
             dateInputEl.removeAttribute('max');
             if (limitBadge) limitBadge.innerHTML = '';
         } else {
-            // Tamu: Hanya bisa booking seminggu ke depan (0 s/d 7 hari dari hari ini)
             dateInputEl.min = formatYMD(today);
             dateInputEl.max = formatYMD(maxGuest);
 
@@ -359,18 +363,16 @@
         tbody.innerHTML = "";
 
         standardSlots.forEach((time) => {
-            let isBooked = isScheduleBooked(formattedDate, time);
+            let isBooked = isScheduleBooked(dateInput, time);
 
             let isPaket3Jam = time.includes("Paket 3 Jam");
-            let priceVal, priceHtml;
+            let priceHtml;
 
             if (isPaket3Jam) {
-                priceVal = isMember ? "Rp 40.000" : "Rp 50.000";
                 priceHtml = isMember 
                     ? `<span class="line-through text-slate-400 text-[11px] mr-1">Rp 50.000</span> <span class="text-tosca-600 font-bold">Rp 40.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
                     : `<span class="font-bold text-navy-950">Rp 50.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
             } else {
-                priceVal = isMember ? "Rp 15.000" : "Rp 20.000";
                 priceHtml = isMember 
                     ? `<span class="line-through text-slate-400 text-[11px] mr-1">Rp 20.000</span> <span class="text-tosca-600 font-bold">Rp 15.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
                     : `<span class="font-bold text-navy-950">Rp 20.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
@@ -379,7 +381,6 @@
             let statusHtml, actionHtml;
 
             if (isOutOfGuestLimit) {
-                // Di luar batas 7 hari bagi Tamu -> abu-abu dan terkunci
                 statusHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-500 border border-slate-300"><i class="fa-solid fa-lock mr-1 text-slate-400"></i> Khusus Member</span>`;
                 actionHtml = `<button disabled class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 bg-slate-200 cursor-not-allowed uppercase"><i class="fa-solid fa-ban mr-1"></i> Khusus Member</button>`;
             } else if (isBooked) {
@@ -387,7 +388,7 @@
                 actionHtml = `<button disabled class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 bg-slate-100 cursor-not-allowed uppercase"><i class="fa-solid fa-lock mr-1"></i> Penuh</button>`;
             } else {
                 statusHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r from-tosca-50 to-cyan-50 text-tosca-700 border border-tosca-200"><span class="dot-indicator online"></span> Tersedia</span>`;
-                actionHtml = `<button onclick="bookSpecificSlot('${formattedDate}', '${time}', '${priceVal}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 shadow-sm shadow-tosca-500/25 transition-all uppercase"><i class="fa-solid fa-cart-plus mr-1"></i> PESAN SLOT</button>`;
+                actionHtml = `<button onclick="bookSpecificSlot('${dateInput}', '${time}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 shadow-sm shadow-tosca-500/25 transition-all uppercase"><i class="fa-solid fa-cart-plus mr-1"></i> PESAN SLOT</button>`;
             }
 
             tbody.innerHTML += `
@@ -402,7 +403,7 @@
         });
     }
 
-    function applyCustomSchedule() {
+    async function applyCustomSchedule() {
         const selectedDate = document.getElementById('customDate').value;
         const selectedTime = document.getElementById('customTime').value;
         if (!selectedDate) {
@@ -418,19 +419,9 @@
             return;
         }
 
-        const formattedDate = selectedDate.split('-').reverse().join('-');
-        
-        const isMember = localStorage.getItem('syafea_member');
-        let priceVal = "Rp 40.000";
-        if (selectedTime.includes("1 Jam")) {
-            priceVal = isMember ? "Rp 15.000" : "Rp 20.000";
-        } else if (selectedTime.includes("2 Jam")) {
-            priceVal = isMember ? "Rp 28.000" : "Rp 35.000";
-        } else if (selectedTime.includes("3 Jam")) {
-            priceVal = isMember ? "Rp 40.000" : "Rp 50.000";
-        }
+        await refreshBookingsForDate(selectedDate);
 
-        if (isScheduleBooked(formattedDate, selectedTime)) {
+        if (isScheduleBooked(selectedDate, selectedTime)) {
             alert("❌ Maaf, jam tersebut bertabrakan dengan jadwal yang sudah dipesan! Silakan pilih jam atau tanggal lain.");
             return;
         }
@@ -438,7 +429,7 @@
         document.getElementById('tableDateFilter').value = selectedDate;
         renderDateStrip();
         renderScheduleTable();
-        bookSpecificSlot(formattedDate, selectedTime, priceVal);
+        bookSpecificSlot(selectedDate, selectedTime);
     }
 
     function parseTimeRange(str) {
@@ -451,43 +442,29 @@
         };
     }
 
-    function isScheduleBooked(date, time) {
-        let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
+    function isScheduleBooked(ymdDate, time) {
         const targetRange = parseTimeRange(time);
 
-        return history.some(item => {
-            if (!item.schedule || !item.schedule.includes(date)) return false;
+        return activeBookings.some(item => {
+            if (item.booking_date !== ymdDate) return false;
             if (item.status && item.status.includes('Ditolak')) return false;
 
-            const itemRange = parseTimeRange(item.schedule);
-            if (targetRange && itemRange) {
-                // Cek irisan waktu (misal 08:00-11:00 bentrok dengan 08:00-09:00 atau 09:00-10:00)
-                return targetRange.start < itemRange.end && targetRange.end > itemRange.start;
+            if (targetRange && item.start_minutes != null && item.end_minutes != null) {
+                return targetRange.start < item.end_minutes && targetRange.end > item.start_minutes;
             }
-            return item.schedule.includes(time);
+            return item.booking_time === time;
         });
     }
 
-    function bookSpecificSlot(date, time, price) {
-        if (isScheduleBooked(date, time)) {
+    function bookSpecificSlot(ymdDate, time) {
+        if (isScheduleBooked(ymdDate, time)) {
             alert("❌ Slot ini sudah penuh dipesan pengguna lain.");
             renderScheduleTable();
             return;
         }
 
-        const isMember = localStorage.getItem('syafea_member');
-        const type = isMember ? `Member (${isMember})` : "Tamu (Regular)";
-
-        const bookingData = {
-            date: date,
-            time: time,
-            price: price,
-            type: type,
-            isMember: !!isMember
-        };
-        localStorage.setItem('syafea_active_booking', JSON.stringify(bookingData));
-
-        window.location.href = "{{ route('booking.create') }}";
+        const url = `{{ route('booking.create') }}?date=${encodeURIComponent(ymdDate)}&time=${encodeURIComponent(time)}`;
+        window.location.href = url;
     }
 </script>
 @endsection

@@ -452,19 +452,32 @@
         </div>
     </footer>
 
-    <!-- Client-Side Scripting -->
+    <!-- Client-Side Scripting (Terhubung ke Backend Laravel Session & Database) -->
     <script>
-        const CREDENTIALS = {
-            admin: { user: 'admin_syafea', pass: 'admin123', redirect: "{{ route('admin.index') }}" },
-            owner: { user: 'pemilik_syafea', pass: 'owner123', redirect: "{{ route('owner.index') }}" }
+        window.APP_AUTH = {
+            memberName: @json(session('member_name')),
+            csrfToken: "{{ csrf_token() }}"
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            const savedMember = localStorage.getItem('syafea_member');
-            if (savedMember) {
-                activateMemberUI(savedMember);
+            if (window.APP_AUTH.memberName) {
+                activateMemberUI(window.APP_AUTH.memberName);
             }
         });
+
+        async function postJson(url, payload) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': window.APP_AUTH.csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json().catch(() => ({}));
+            return { ok: response.ok, status: response.status, data };
+        }
 
         // Kontrol Modal Terpadu
         function openUnifiedLoginModal() {
@@ -492,6 +505,8 @@
 
             if (role === 'member') {
                 document.getElementById('loginFormMember').classList.remove('hidden');
+                const errM = document.getElementById('errorMemberMsg');
+                if (errM) errM.classList.add('hidden');
             } else if (role === 'admin') {
                 document.getElementById('loginFormAdmin').classList.remove('hidden');
                 document.getElementById('errorAdminMsg').classList.add('hidden');
@@ -508,26 +523,27 @@
             document.getElementById('loginFormOwner').classList.add('hidden');
         }
 
-        // Handle Login Member (Wajib Password demi keamanan)
-        function handleUnifiedMemberSubmit(e) {
+        // Handle Login Member (Validasi Backend Laravel)
+        async function handleUnifiedMemberSubmit(e) {
             e.preventDefault();
-            const inputVal = document.getElementById('inputMemberName').value.trim() || "Budi Santoso";
-            const inputPass = document.getElementById('inputMemberPass').value;
+            const identity = document.getElementById('inputMemberName').value.trim();
+            const password = document.getElementById('inputMemberPass').value;
             const errEl = document.getElementById('errorMemberMsg');
 
-            // Validasi password member (Default: member123 atau sesuai password yang tersimpan)
-            const savedPass = localStorage.getItem('syafea_member_pass') || 'member123';
-            if (inputPass !== savedPass && inputPass !== 'member123') {
-                if (errEl) errEl.classList.remove('hidden');
+            const res = await postJson("{{ route('auth.member.login') }}", { identity, password });
+            if (!res.ok) {
+                if (errEl) {
+                    errEl.textContent = '❌ ' + (res.data.message || 'Password member salah!');
+                    errEl.classList.remove('hidden');
+                }
                 document.getElementById('inputMemberPass').value = '';
                 document.getElementById('inputMemberPass').focus();
                 return;
             }
 
             if (errEl) errEl.classList.add('hidden');
-            localStorage.setItem('syafea_member', inputVal);
-            localStorage.setItem('syafea_member_pass', inputPass);
-            activateMemberUI(inputVal);
+            window.APP_AUTH.memberName = res.data.member_name;
+            activateMemberUI(res.data.member_name);
             if (typeof renderDateStrip === "function") {
                 renderDateStrip();
             }
@@ -537,35 +553,42 @@
             closeUnifiedLoginModal();
         }
 
-        // Handle Login Admin
-        function handleUnifiedAdminSubmit(e) {
+        // Handle Login Admin (Validasi Backend Laravel)
+        async function handleUnifiedAdminSubmit(e) {
             e.preventDefault();
-            const staffName = document.getElementById('inputAdminStaffName').value.trim() || 'Ariel Arendra';
-            const u = document.getElementById('inputAdminUser').value.trim();
-            const p = document.getElementById('inputAdminPass').value;
+            const staff_name = document.getElementById('inputAdminStaffName').value.trim();
+            const username = document.getElementById('inputAdminUser').value.trim();
+            const password = document.getElementById('inputAdminPass').value;
+            const errEl = document.getElementById('errorAdminMsg');
 
-            if (u === CREDENTIALS.admin.user && p === CREDENTIALS.admin.pass) {
-                sessionStorage.setItem('admin_logged_in', 'true');
-                sessionStorage.setItem('admin_staff_name', staffName);
-                window.location.href = CREDENTIALS.admin.redirect;
+            const res = await postJson("{{ route('auth.admin.login') }}", { staff_name, username, password });
+            if (res.ok && res.data.redirect) {
+                window.location.href = res.data.redirect;
             } else {
-                document.getElementById('errorAdminMsg').classList.remove('hidden');
+                if (errEl) {
+                    errEl.textContent = '❌ ' + (res.data.message || 'Username atau password admin salah!');
+                    errEl.classList.remove('hidden');
+                }
                 document.getElementById('inputAdminPass').value = '';
                 document.getElementById('inputAdminPass').focus();
             }
         }
 
-        // Handle Login Pemilik
-        function handleUnifiedOwnerSubmit(e) {
+        // Handle Login Pemilik (Validasi Backend Laravel)
+        async function handleUnifiedOwnerSubmit(e) {
             e.preventDefault();
-            const u = document.getElementById('inputOwnerUser').value.trim();
-            const p = document.getElementById('inputOwnerPass').value;
+            const username = document.getElementById('inputOwnerUser').value.trim();
+            const password = document.getElementById('inputOwnerPass').value;
+            const errEl = document.getElementById('errorOwnerMsg');
 
-            if (u === CREDENTIALS.owner.user && p === CREDENTIALS.owner.pass) {
-                sessionStorage.setItem('owner_logged_in', 'true');
-                window.location.href = CREDENTIALS.owner.redirect;
+            const res = await postJson("{{ route('auth.owner.login') }}", { username, password });
+            if (res.ok && res.data.redirect) {
+                window.location.href = res.data.redirect;
             } else {
-                document.getElementById('errorOwnerMsg').classList.remove('hidden');
+                if (errEl) {
+                    errEl.textContent = '❌ ' + (res.data.message || 'Username atau password pemilik salah!');
+                    errEl.classList.remove('hidden');
+                }
                 document.getElementById('inputOwnerPass').value = '';
                 document.getElementById('inputOwnerPass').focus();
             }
@@ -576,7 +599,6 @@
             const badge = document.getElementById('memberProfileBadge');
             const nameDisplay = document.getElementById('memberNameDisplay');
             if (btnLogin) {
-                // Setelah login, sembunyikan tombol Masuk dan ganti dengan badge member
                 btnLogin.style.display = 'none';
             }
             if (badge) {
@@ -585,7 +607,6 @@
             }
             if (nameDisplay) nameDisplay.innerText = name;
 
-            // Tampilkan banner selamat datang member di halaman index
             const memberBanner = document.getElementById('memberWelcomeBanner');
             if (memberBanner) {
                 memberBanner.classList.remove('hidden');
@@ -623,31 +644,32 @@
             }
         }
 
-        function handleConfirmMemberLogout(e) {
+        async function handleConfirmMemberLogout(e) {
             e.preventDefault();
-            const passInput = document.getElementById('inputMemberLogoutPass').value;
+            const password = document.getElementById('inputMemberLogoutPass').value;
             const errEl = document.getElementById('errorMemberLogoutMsg');
-            const expectedPass = localStorage.getItem('syafea_member_pass') || 'member123';
 
-            if (passInput === expectedPass || passInput === 'member123') {
-                localStorage.removeItem('syafea_member');
-                localStorage.removeItem('syafea_member_pass');
-                alert('✅ Berhasil keluar dari akun Member Syafea dengan aman.');
+            const res = await postJson("{{ route('auth.member.logout') }}", { password });
+            if (res.ok) {
+                alert('✅ ' + (res.data.message || 'Berhasil keluar dari akun Member Syafea dengan aman.'));
                 location.reload();
             } else {
-                if (errEl) errEl.classList.remove('hidden');
+                if (errEl) {
+                    errEl.textContent = '❌ ' + (res.data.message || 'Password salah!');
+                    errEl.classList.remove('hidden');
+                }
                 document.getElementById('inputMemberLogoutPass').value = '';
                 document.getElementById('inputMemberLogoutPass').focus();
             }
         }
 
         function openHistoryModal() {
-            renderHistoryModal();
             const modal = document.getElementById('historyModal');
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
+            renderHistoryModal();
         }
         function closeHistoryModal() {
             const modal = document.getElementById('historyModal');
@@ -657,101 +679,94 @@
             }
         }
 
-        function renderHistoryModal() {
+        async function renderHistoryModal() {
             const tbody = document.getElementById('historyTableBody');
             const subtitle = document.getElementById('historySubtitle');
-            const isMember = localStorage.getItem('syafea_member');
-            
-            let allHistory = JSON.parse(localStorage.getItem('syafea_history'));
-            
-            // Inisialisasi riwayat bawaan jika kosong
-            if (!allHistory || allHistory.length === 0) {
-                allHistory = [
-                    {
-                        id: "#GOR-8821",
-                        date: "{{ date('d-m-Y') }}",
-                        name: "Budi Santoso",
-                        schedule: "{{ date('d-m-Y') }} (08:00 - 11:00)",
-                        type: "Member Syafea (Budi Santoso)",
-                        price: "Rp 40.000",
-                        method: "QRIS",
-                        status: "Pending Verifikasi",
-                        isMember: true,
-                        verified_by: null
-                    },
-                    {
-                        id: "#GOR-5432",
-                        date: "{{ date('d-m-Y') }}",
-                        name: "Ahmad Dani",
-                        schedule: "{{ date('d-m-Y') }} (14:00 - 17:00)",
-                        type: "Tamu (Regular)",
-                        price: "Rp 50.000",
-                        method: "TRANSFER BANK BCA",
-                        status: "Pending Verifikasi",
-                        isMember: false,
-                        verified_by: null
-                    }
-                ];
-                localStorage.setItem('syafea_history', JSON.stringify(allHistory));
-            }
 
-            let userHistory = allHistory.filter(item => {
-                return isMember ? ((item.type && item.type.includes(isMember)) || (item.name && item.name.includes(isMember))) : (item.type && item.type.includes("Tamu"));
-            });
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="py-6 text-center text-slate-400">
+                        <i class="fa-solid fa-spinner fa-spin mr-1 text-tosca-600"></i> Memuat data riwayat dari database...
+                    </td>
+                </tr>
+            `;
 
-            // Jika filter akun ini kosong, tampilkan seluruh data agar tombol Cetak Nota selalu bisa diuji
-            if (userHistory.length === 0) {
-                userHistory = allHistory;
-            }
+            try {
+                const resp = await fetch("{{ route('booking.history') }}", {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const payload = await resp.json();
+                const isMember = payload.member_name;
+                const userHistory = payload.history || [];
 
-            if (subtitle) {
-                subtitle.innerText = isMember 
-                    ? `Daftar transaksi penyewaan milik: ${isMember} (Member) • Cetak nota resmi tersedia melalui Admin` 
-                    : "Daftar transaksi sewa lapangan • Cetak nota resmi hanya melalui Admin";
-            }
+                if (subtitle) {
+                    subtitle.innerText = isMember 
+                        ? `Daftar transaksi penyewaan milik: ${isMember} (Member) • Cetak nota resmi tersedia melalui Admin` 
+                        : "Daftar transaksi sewa lapangan • Cetak nota resmi hanya melalui Admin";
+                }
 
-            tbody.innerHTML = "";
-            userHistory.forEach((item) => {
-                const isRejected = item.status && item.status.includes('Ditolak');
-                const isVerified = item.status && item.status.includes('Terverifikasi');
-                const statusClass = isRejected 
-                    ? "bg-rose-50 text-rose-700 border border-rose-200" 
-                    : (isVerified ? "bg-tosca-50 text-tosca-700 border border-tosca-200" : "bg-amber-50 text-amber-700 border border-amber-200");
+                if (userHistory.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="py-8 text-center text-slate-400 italic">
+                                Belum ada riwayat pemesanan tercatat di sistem.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
 
-                const notaInfoHtml = isRejected ? `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-[10px] font-semibold">
-                        <i class="fa-solid fa-ban"></i> Dibatalkan
-                    </span>
-                ` : (isVerified ? `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-semibold" title="Nota resmi hanya dicetak oleh petugas admin">
-                        <i class="fa-solid fa-user-shield text-cyan-600"></i> Via Admin (${item.verified_by || 'Petugas'})
-                    </span>
-                ` : `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-[10px] font-semibold">
-                        <i class="fa-solid fa-clock"></i> Menunggu ACC
-                    </span>
-                `);
+                tbody.innerHTML = "";
+                userHistory.forEach((item) => {
+                    const isRejected = item.status && item.status.includes('Ditolak');
+                    const isVerified = item.status && item.status.includes('Terverifikasi');
+                    const statusClass = isRejected 
+                        ? "bg-rose-50 text-rose-700 border border-rose-200" 
+                        : (isVerified ? "bg-tosca-50 text-tosca-700 border border-tosca-200" : "bg-amber-50 text-amber-700 border border-amber-200");
 
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-3 px-3.5">
-                            <span class="font-bold text-navy-950">${item.id}</span>
-                            <br><span class="text-[10px] text-slate-400">${item.date}</span>
-                        </td>
-                        <td class="py-3 px-3.5 text-slate-800 font-medium">${item.schedule}</td>
-                        <td class="py-3 px-3.5">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">${item.name || item.type}</span>
-                        </td>
-                        <td class="py-3 px-3.5 font-bold text-navy-950">${item.price}</td>
-                        <td class="py-3 px-3.5">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusClass}">${item.status}</span>
-                        </td>
-                        <td class="py-3 px-3.5 text-center">
-                            ${notaInfoHtml}
+                    const notaInfoHtml = isRejected ? `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-[10px] font-semibold">
+                            <i class="fa-solid fa-ban"></i> Dibatalkan
+                        </span>
+                    ` : (isVerified ? `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-semibold" title="Nota resmi hanya dicetak oleh petugas admin">
+                            <i class="fa-solid fa-user-shield text-cyan-600"></i> Via Admin (${item.verified_by || 'Petugas'})
+                        </span>
+                    ` : `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-[10px] font-semibold">
+                            <i class="fa-solid fa-clock"></i> Menunggu ACC
+                        </span>
+                    `);
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-3 px-3.5">
+                                <span class="font-bold text-navy-950">${item.code || item.id}</span>
+                                <br><span class="text-[10px] text-slate-400">${item.date}</span>
+                            </td>
+                            <td class="py-3 px-3.5 text-slate-800 font-medium">${item.schedule}</td>
+                            <td class="py-3 px-3.5">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">${item.name || item.type}</span>
+                            </td>
+                            <td class="py-3 px-3.5 font-bold text-navy-950">${item.price}</td>
+                            <td class="py-3 px-3.5">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusClass}">${item.status}</span>
+                            </td>
+                            <td class="py-3 px-3.5 text-center">
+                                ${notaInfoHtml}
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-6 text-center text-rose-500">
+                            Gagal memuat riwayat dari server. Silakan muat ulang halaman.
                         </td>
                     </tr>
                 `;
-            });
+            }
         }
     </script>
 
