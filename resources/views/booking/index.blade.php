@@ -5,22 +5,6 @@
 @section('content')
 <div class="space-y-6" id="home">
     
-    <!-- BANNER KHUSUS MEMBER AKTIF (HANYA TAMPIL JIKA LOGIN SEBAGAI MEMBER) -->
-    <div id="memberWelcomeBanner" class="hidden bg-gradient-to-r from-tosca-700 via-cyan-800 to-navy-900 text-white p-4 sm:p-5 rounded-2xl flex-col sm:flex-row items-center justify-between gap-4 shadow-lg shadow-tosca-700/20 border border-tosca-500/30">
-        <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-white/15 text-tosca-200 flex items-center justify-center border border-white/20">
-                <i class="fa-solid fa-award text-xl"></i>
-            </div>
-            <div>
-                <h3 id="memberWelcomeTitle" class="text-sm font-bold text-white">Halo, Member Syafea!</h3>
-                <p class="text-xs text-tosca-100">Hak istimewa custom jadwal & tarif diskon member telah aktif untuk akun Anda.</p>
-            </div>
-        </div>
-        <button type="button" onclick="openHistoryModal()" class="px-4 py-2 bg-white text-tosca-700 hover:bg-slate-100 text-xs font-bold rounded-xl shadow-sm transition-all whitespace-nowrap">
-            <i class="fa-solid fa-receipt mr-1"></i> Riwayat Pesanan Saya
-        </button>
-    </div>
-
     <!-- HERO SECTION DENGAN GRADASI TOSCA - BIRU - NAVY -->
     <section class="bg-gradient-to-br from-navy-950 via-slate-900 to-blue-950 text-white p-7 sm:p-10 text-center rounded-3xl relative overflow-hidden shadow-xl border border-slate-800">
         <!-- Background Lighting Orbs -->
@@ -47,17 +31,30 @@
         </div>
     </section>
 
+    <!-- BANNER KHUSUS MEMBER AKTIF (RINGKAS - HANYA TAMPIL JIKA LOGIN SEBAGAI MEMBER) -->
+    <div id="memberWelcomeBanner" class="hidden bg-gradient-to-r from-tosca-700 via-cyan-800 to-navy-900 text-white px-5 py-3 rounded-2xl flex-col sm:flex-row items-center justify-between gap-3 shadow-md border border-tosca-500/30">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-white/15 text-tosca-200 flex items-center justify-center border border-white/20">
+                <i class="fa-solid fa-award text-sm"></i>
+            </div>
+            <div>
+                <h3 id="memberWelcomeTitle" class="text-sm font-bold text-white leading-tight">Halo, Member Syafea!</h3>
+                <p class="text-[11px] text-tosca-100">Hak akses Member aktif: bebas tanggal, custom durasi, &amp; diskon tarif.</p>
+            </div>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold text-tosca-100 whitespace-nowrap">
+            <i class="fa-solid fa-crown text-amber-300"></i> Prioritas Verifikasi Admin
+        </span>
+    </div>
+
     <!-- KONTROL KHUSUS MEMBER: PANEL CUSTOM JADWAL -->
     <div id="memberScheduleControl" class="hidden white-card p-5 sm:p-6 border border-tosca-200 bg-gradient-to-r from-tosca-50/50 to-cyan-50/50 glow-effect-tosca">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <div>
-                <h4 class="text-sm font-bold text-navy-950 flex items-center gap-2">
-                    <i class="fa-solid fa-crown text-amber-500"></i> Benefit Member: Custom Durasi Jam & Bebas Pilih Tanggal
-                </h4>
-                <p class="text-xs text-slate-600">Member bebas memilih durasi 1 jam, 2 jam, atau 3 jam serta dapat memesan tanggal berapapun (tanpa batasan 7 hari).</p>
-            </div>
+            <h4 class="text-sm font-bold text-navy-950 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-tosca-600"></i> Custom Jadwal &amp; Durasi Main (1 / 2 / 3 Jam)
+            </h4>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-tosca-100 text-tosca-800 border border-tosca-300 w-fit">
-                <i class="fa-solid fa-tag text-tosca-600"></i> Tarif Spesial Member Aktif
+                <i class="fa-solid fa-tag text-tosca-600"></i> Tarif Spesial Member
             </span>
         </div>
         
@@ -134,7 +131,6 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <span class="text-xs font-extrabold text-navy-950 flex items-center gap-2">
                     <i class="fa-solid fa-calendar-week text-tosca-600"></i> Pilihan Cepat Tanggal Main
-                    <span class="text-[11px] font-normal text-slate-500 hidden sm:inline">(Klik kartu tanggal di bawah untuk memilih jadwal)</span>
                 </span>
                 <div id="dateStripLegend"></div>
             </div>
@@ -211,18 +207,18 @@
         if (stripLegend) {
             if (isMember) {
                 stripLegend.innerHTML = `
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
-                        <i class="fa-solid fa-crown text-amber-500"></i> Bebas Pilih Tanggal Tanpa Batas (Member)
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">
+                        <i class="fa-solid fa-crown text-amber-500"></i> Bebas Pilih Tanggal (Member)
                     </span>
                 `;
             } else {
                 stripLegend.innerHTML = `
                     <div class="flex items-center gap-2 text-[11px]">
                         <span class="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 7 Hari Avail (Bisa Diklik)
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 7 Hari Avail
                         </span>
                         <span class="inline-flex items-center gap-1 font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-lg">
-                            <i class="fa-solid fa-lock text-[9px] text-slate-400"></i> >7 Hari Abu-abu (Member Only)
+                            <i class="fa-solid fa-lock text-[9px] text-slate-400"></i> >7 Hari Member Only
                         </span>
                     </div>
                 `;
@@ -363,9 +359,7 @@
         tbody.innerHTML = "";
 
         standardSlots.forEach((time) => {
-            let isBooked = history.some(item => {
-                return item.schedule.includes(formattedDate) && item.schedule.includes(time) && !item.status.includes('Ditolak');
-            });
+            let isBooked = isScheduleBooked(formattedDate, time);
 
             let isPaket3Jam = time.includes("Paket 3 Jam");
             let priceVal, priceHtml;
@@ -411,6 +405,19 @@
     function applyCustomSchedule() {
         const selectedDate = document.getElementById('customDate').value;
         const selectedTime = document.getElementById('customTime').value;
+        if (!selectedDate) {
+            alert("⚠️ Silakan pilih tanggal main terlebih dahulu.");
+            return;
+        }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const chosen = new Date(selectedDate + 'T00:00:00');
+        if (chosen < today) {
+            alert("⚠️ Tidak dapat memilih tanggal yang sudah lewat.");
+            return;
+        }
+
         const formattedDate = selectedDate.split('-').reverse().join('-');
         
         const isMember = localStorage.getItem('syafea_member');
@@ -424,7 +431,7 @@
         }
 
         if (isScheduleBooked(formattedDate, selectedTime)) {
-            alert("❌ Maaf, jadwal pada tanggal dan jam tersebut sudah penuh/dipesan! Silakan pilih jam atau tanggal lain.");
+            alert("❌ Maaf, jam tersebut bertabrakan dengan jadwal yang sudah dipesan! Silakan pilih jam atau tanggal lain.");
             return;
         }
 
@@ -434,10 +441,30 @@
         bookSpecificSlot(formattedDate, selectedTime, priceVal);
     }
 
+    function parseTimeRange(str) {
+        if (!str) return null;
+        const m = str.match(/(\d{2})[:.](\d{2})\s*-\s*(\d{2})[:.](\d{2})/);
+        if (!m) return null;
+        return {
+            start: parseInt(m[1], 10) * 60 + parseInt(m[2], 10),
+            end: parseInt(m[3], 10) * 60 + parseInt(m[4], 10)
+        };
+    }
+
     function isScheduleBooked(date, time) {
         let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
+        const targetRange = parseTimeRange(time);
+
         return history.some(item => {
-            return item.schedule.includes(date) && item.schedule.includes(time) && !item.status.includes('Ditolak');
+            if (!item.schedule || !item.schedule.includes(date)) return false;
+            if (item.status && item.status.includes('Ditolak')) return false;
+
+            const itemRange = parseTimeRange(item.schedule);
+            if (targetRange && itemRange) {
+                // Cek irisan waktu (misal 08:00-11:00 bentrok dengan 08:00-09:00 atau 09:00-10:00)
+                return targetRange.start < itemRange.end && targetRange.end > itemRange.start;
+            }
+            return item.schedule.includes(time);
         });
     }
 

@@ -123,6 +123,10 @@
                 <a href="{{ route('booking.index') }}#jadwal" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-navy-950 rounded-xl hover:bg-slate-200/80 transition-all flex items-center gap-2">
                     <i class="fa-solid fa-calendar-days text-xs text-tosca-600"></i> Jadwal
                 </a>
+
+                <button type="button" onclick="openHistoryModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-navy-950 rounded-xl hover:bg-slate-200/80 transition-all flex items-center gap-2" title="Cek Status & Riwayat Penyewaan">
+                    <i class="fa-solid fa-receipt text-xs text-tosca-600"></i> Riwayat
+                </button>
                 
                 <!-- Dynamic Member Auth / Nav Container -->
                 <div id="authNavContainer" class="flex items-center gap-2 pl-2 border-l border-slate-300">
@@ -141,10 +145,7 @@
                             <span class="text-[9px] text-tosca-700 font-bold block uppercase leading-none">Member Aktif</span>
                             <span id="memberNameDisplay" class="text-xs font-extrabold text-navy-950">Member</span>
                         </div>
-                        <button type="button" onclick="openHistoryModal()" class="ml-1 text-tosca-600 hover:text-tosca-800 text-xs" title="Riwayat Pesanan">
-                            <i class="fa-solid fa-receipt"></i>
-                        </button>
-                        <button type="button" onclick="logoutMember()" class="text-slate-400 hover:text-rose-600 text-xs" title="Keluar Member">
+                        <button type="button" onclick="logoutMember()" class="ml-1 text-slate-400 hover:text-rose-600 text-xs" title="Keluar Member">
                             <i class="fa-solid fa-right-from-bracket"></i>
                         </button>
                     </div>
