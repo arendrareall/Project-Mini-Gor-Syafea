@@ -164,10 +164,59 @@ class MiniGorBackendTest extends TestCase
             'password' => 'owner123',
         ])->assertOk();
 
+        // Buat 2 transaksi di dalam rentang Mei-Juni dan 1 di luar rentang untuk menguji filter
+        Booking::create([
+            'booking_code' => '#GOR-9001',
+            'full_name' => 'Budi Santoso',
+            'phone_number' => '081234567890',
+            'user_type' => 'Member Syafea (Budi Santoso)',
+            'is_member' => true,
+            'booking_date' => '2026-05-06',
+            'booking_time' => '08:00 - 11:00 (Paket 3 Jam)',
+            'start_minutes' => 480,
+            'end_minutes' => 660,
+            'price' => 40000,
+            'payment_method' => 'qris',
+            'status' => 'Aktif / Terverifikasi',
+            'verified_by' => 'Ariel Arendra',
+        ]);
+
+        Booking::create([
+            'booking_code' => '#GOR-9002',
+            'full_name' => 'Ahmad Dani',
+            'phone_number' => '081298765432',
+            'user_type' => 'Tamu (Regular)',
+            'is_member' => false,
+            'booking_date' => '2026-06-06',
+            'booking_time' => '13:00 - 16:00 (Paket 3 Jam)',
+            'start_minutes' => 780,
+            'end_minutes' => 960,
+            'price' => 50000,
+            'payment_method' => 'bca',
+            'status' => 'Aktif / Terverifikasi',
+            'verified_by' => 'Ariel Arendra',
+        ]);
+
+        Booking::create([
+            'booking_code' => '#GOR-9003',
+            'full_name' => 'Di Luar Rentang',
+            'phone_number' => '081200000000',
+            'user_type' => 'Tamu (Regular)',
+            'is_member' => false,
+            'booking_date' => '2026-07-10',
+            'booking_time' => '08:00 - 09:00 (Per Jam)',
+            'start_minutes' => 480,
+            'end_minutes' => 540,
+            'price' => 20000,
+            'payment_method' => 'qris',
+            'status' => 'Aktif / Terverifikasi',
+            'verified_by' => 'Ariel Arendra',
+        ]);
+
         $report = $this->getJson('/owner/report?start_date=2026-05-06&end_date=2026-06-06');
         $report->assertOk();
-        $this->assertEquals(5, $report->json('total_transactions'));
-        $this->assertEquals(208000, $report->json('total_revenue'));
+        $this->assertEquals(2, $report->json('total_transactions'));
+        $this->assertEquals(90000, $report->json('total_revenue'));
 
         $this->postJson('/owner/logout', ['password' => 'salah'])->assertStatus(422);
         $this->postJson('/owner/logout', ['password' => 'owner123'])->assertOk();
