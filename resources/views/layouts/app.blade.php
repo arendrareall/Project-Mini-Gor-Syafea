@@ -415,7 +415,7 @@
     <!-- Modal Riwayat Pemesanan (History Modal) -->
     <div id="historyModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full border border-slate-200 shadow-2xl relative text-left">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-3">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-tosca-50 to-cyan-100 border border-tosca-200 text-tosca-700 flex items-center justify-center shadow-sm">
                         <i class="fa-solid fa-clock-rotate-left text-xl"></i>
@@ -429,6 +429,22 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
+
+            <!-- Bar Pencarian Riwayat (Cek Kode Transaksi / Nama / No. WA) -->
+            <form onsubmit="handleHistorySearch(event)" class="flex items-center gap-2 mb-3">
+                <div class="relative flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </div>
+                    <input type="text" id="historySearchInput" placeholder="Cari Kode (#GOR-...), Nama, atau No. WA..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-tosca-500 focus:bg-white">
+                </div>
+                <button type="submit" class="px-4 py-2 bg-tosca-600 hover:bg-tosca-700 text-white text-xs font-bold rounded-xl transition-all">
+                    Cari
+                </button>
+                <button type="button" onclick="resetHistorySearch()" id="btnResetHistorySearch" class="hidden px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition-all">
+                    Reset
+                </button>
+            </form>
 
             <div class="overflow-x-auto rounded-2xl border border-slate-200 max-h-80 overflow-y-auto mb-4">
                 <table class="w-full text-left text-xs">
@@ -799,7 +815,8 @@
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
-            renderHistoryModal();
+            const inputEl = document.getElementById('historySearchInput');
+            renderHistoryModal(inputEl ? inputEl.value.trim() : '');
         }
         function closeHistoryModal() {
             const modal = document.getElementById('historyModal');
@@ -808,8 +825,27 @@
                 modal.classList.add('hidden');
             }
         }
+        function handleHistorySearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('historySearchInput').value.trim();
+            const resetBtn = document.getElementById('btnResetHistorySearch');
+            if (resetBtn) resetBtn.classList.toggle('hidden', q === '');
+            renderHistoryModal(q);
+        }
+        function resetHistorySearch() {
+            const inputEl = document.getElementById('historySearchInput');
+            const resetBtn = document.getElementById('btnResetHistorySearch');
+            if (inputEl) inputEl.value = '';
+            if (resetBtn) resetBtn.classList.add('hidden');
+            renderHistoryModal('');
+        }
+        function openMemberLoginFromHistory() {
+            closeHistoryModal();
+            openUnifiedLoginModal();
+            showLoginForm('member');
+        }
 
-        async function renderHistoryModal() {
+        async function renderHistoryModal(searchQuery = '') {
             const tbody = document.getElementById('historyTableBody');
             const subtitle = document.getElementById('historySubtitle');
 
@@ -822,7 +858,10 @@
             `;
 
             try {
-                const resp = await fetch("{{ route('booking.history') }}", {
+                const url = searchQuery
+                    ? `{{ route('booking.history') }}?q=${encodeURIComponent(searchQuery)}`
+                    : `{{ route('booking.history') }}`;
+                const resp = await fetch(url, {
                     headers: { 'Accept': 'application/json' }
                 });
                 const payload = await resp.json();
@@ -830,16 +869,26 @@
                 const userHistory = payload.history || [];
 
                 if (subtitle) {
-                    subtitle.innerText = isMember 
-                        ? `Daftar transaksi penyewaan milik: ${isMember} (Member) • Cetak nota resmi tersedia melalui Admin` 
-                        : "Daftar transaksi sewa lapangan • Cetak nota resmi hanya melalui Admin";
+                    if (searchQuery) {
+                        subtitle.innerText = `Hasil pencarian untuk "${searchQuery}" • Cetak nota resmi hanya melalui Admin`;
+                    } else {
+                        subtitle.innerText = isMember 
+                            ? `Daftar transaksi penyewaan milik: ${isMember} (Member) • Cetak nota resmi tersedia melalui Admin` 
+                            : "Daftar transaksi Tamu • Login Member atau cari Kode (#GOR-...) untuk cek pesanan Member";
+                    }
                 }
 
                 if (userHistory.length === 0) {
+                    const emptyHtml = isMember || searchQuery
+                        ? `Belum ada transaksi yang cocok ditemukan.`
+                        : `Belum ada transaksi Tamu tercatat.<br><span class="text-[11px] not-italic text-slate-500 mt-1 block">Pemesanan Member hanya tampil setelah login Member atau dicari lewat kolom Kode/Nama/No. WA di atas.</span>
+                           <button type="button" onclick="openMemberLoginFromHistory()" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-tosca-600 hover:bg-tosca-700 text-white text-[11px] font-bold not-italic transition-all">
+                               <i class="fa-solid fa-user-check"></i> Login Member Sekarang
+                           </button>`;
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-400 italic">
-                                Belum ada riwayat pemesanan tercatat di sistem.
+                            <td colspan="6" class="py-7 px-4 text-center text-slate-400 italic">
+                                ${emptyHtml}
                             </td>
                         </tr>
                     `;

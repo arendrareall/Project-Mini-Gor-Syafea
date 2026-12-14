@@ -61,11 +61,21 @@ class BookingController extends Controller
     {
         $memberName = $request->session()->get('member_name');
         $memberId = $request->session()->get('member_id');
+        $search = trim((string) $request->query('q', ''));
 
         $query = Booking::query()->orderByDesc('created_at')->orderByDesc('id');
 
-        if ($memberName) {
-            $filtered = (clone $query)
+        if ($search !== '') {
+            $records = (clone $query)
+                ->where(function ($q) use ($search) {
+                    $q->where('booking_code', 'like', '%' . $search . '%')
+                        ->orWhere('full_name', 'like', '%' . $search . '%')
+                        ->orWhere('phone_number', 'like', '%' . $search . '%');
+                })
+                ->limit(25)
+                ->get();
+        } elseif ($memberName) {
+            $records = (clone $query)
                 ->where(function ($q) use ($memberId, $memberName) {
                     if ($memberId) {
                         $q->where('user_id', $memberId);
@@ -74,10 +84,6 @@ class BookingController extends Controller
                         ->orWhere('user_type', 'like', '%' . $memberName . '%');
                 })
                 ->get();
-
-            $records = $filtered->isNotEmpty()
-                ? $filtered
-                : $query->limit(25)->get();
         } else {
             $guestIds = $request->session()->get('guest_booking_ids', []);
             if (! empty($guestIds)) {
@@ -98,6 +104,7 @@ class BookingController extends Controller
 
         return response()->json([
             'member_name' => $memberName,
+            'search' => $search,
             'history' => $records->map(fn (Booking $b) => $b->toFrontendArray())->values(),
         ]);
     }
