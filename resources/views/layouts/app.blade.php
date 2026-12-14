@@ -254,7 +254,7 @@
                 </div>
             </div>
 
-            <!-- TAHAP 2A: FORM LOGIN MEMBER -->
+            <!-- TAHAP 2A: FORM LOGIN & DAFTAR MEMBER -->
             <div id="loginFormMember" class="hidden text-left space-y-4">
                 <button type="button" onclick="backToRoleSelect()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-navy-950 mb-1">
                     <i class="fa-solid fa-arrow-left"></i> Ganti Pilihan Role
@@ -264,12 +264,23 @@
                         <i class="fa-solid fa-user-check"></i>
                     </div>
                     <div>
-                        <h4 class="text-base font-bold text-navy-950">Login Member Syafea</h4>
-                        <p class="text-xs text-slate-500">Gunakan akun penyewa terdaftar Anda</p>
+                        <h4 id="memberAuthHeading" class="text-base font-bold text-navy-950">Member Mini GOR Syafea</h4>
+                        <p id="memberAuthSubheading" class="text-xs text-slate-500">Masuk atau daftar akun untuk nikmati benefit member</p>
                     </div>
                 </div>
 
-                <form onsubmit="handleUnifiedMemberSubmit(event)" class="space-y-4">
+                <!-- Tab Switcher: Masuk Member vs Daftar Baru -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="tabBtnMemberLogin" onclick="switchMemberAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition-all bg-white text-navy-950 shadow-xs">
+                        Masuk Member
+                    </button>
+                    <button type="button" id="tabBtnMemberRegister" onclick="switchMemberAuthMode('register')" class="py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-navy-950">
+                        Daftar Baru
+                    </button>
+                </div>
+
+                <!-- Form Login Member -->
+                <form id="memberLoginFormEl" onsubmit="handleUnifiedMemberSubmit(event)" class="space-y-4">
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama / WhatsApp / Email Member</label>
@@ -278,15 +289,49 @@
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Password Member</label>
-                            <span class="text-[10px] text-tosca-600 font-semibold">*Default: member123</span>
+                            <span class="text-[10px] text-tosca-600 font-semibold">*Akun contoh: member123</span>
                         </div>
                         <input type="password" id="inputMemberPass" required placeholder="••••••••" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
                     </div>
                     <div id="errorMemberMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
-                        ❌ Password member salah! Gunakan password member yang benar (Default: <strong>member123</strong>).
+                        ❌ Username atau password member salah!
                     </div>
                     <button type="submit" class="w-full py-3 bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-tosca-500/25 transition-all">
                         MASUK SEBAGAI MEMBER
+                    </button>
+                </form>
+
+                <!-- Form Daftar Member Baru -->
+                <form id="memberRegisterFormEl" onsubmit="handleUnifiedMemberRegisterSubmit(event)" class="hidden space-y-3">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                        <input type="text" id="regMemberName" required placeholder="Masukkan nama lengkap Anda" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">No. WhatsApp</label>
+                            <input type="tel" id="regMemberPhone" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email</label>
+                            <input type="email" id="regMemberEmail" required placeholder="nama@email.com" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+                            <input type="password" id="regMemberPass" required minlength="6" placeholder="Min. 6 karakter" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ulangi Password</label>
+                            <input type="password" id="regMemberPassConfirm" required minlength="6" placeholder="Ulangi password" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
+                        </div>
+                    </div>
+                    <div id="errorMemberRegisterMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                    </div>
+                    <button type="submit" id="btnRegisterMember" class="w-full py-3 bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-tosca-500/25 transition-all">
+                        DAFTAR &amp; AKTIFKAN MEMBER
                     </button>
                 </form>
             </div>
@@ -418,8 +463,7 @@
             <form onsubmit="handleConfirmMemberLogout(event)" class="space-y-3 text-left">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password Member</label>
-                    <input type="password" id="inputMemberLogoutPass" required placeholder="Masukkan password member" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
-                    <span class="text-[10px] text-slate-400 mt-0.5 block">*Default: <strong>member123</strong></span>
+                    <input type="password" id="inputMemberLogoutPass" required placeholder="Masukkan password akun Anda" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20">
                 </div>
                 <div id="errorMemberLogoutMsg" class="hidden p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
                     ❌ Password salah! Sesi member tetap aktif demi keamanan.
@@ -505,8 +549,7 @@
 
             if (role === 'member') {
                 document.getElementById('loginFormMember').classList.remove('hidden');
-                const errM = document.getElementById('errorMemberMsg');
-                if (errM) errM.classList.add('hidden');
+                switchMemberAuthMode('login');
             } else if (role === 'admin') {
                 document.getElementById('loginFormAdmin').classList.remove('hidden');
                 document.getElementById('errorAdminMsg').classList.add('hidden');
@@ -514,6 +557,84 @@
                 document.getElementById('loginFormOwner').classList.remove('hidden');
                 document.getElementById('errorOwnerMsg').classList.add('hidden');
             }
+        }
+
+        function switchMemberAuthMode(mode) {
+            const loginForm = document.getElementById('memberLoginFormEl');
+            const regForm = document.getElementById('memberRegisterFormEl');
+            const tabLogin = document.getElementById('tabBtnMemberLogin');
+            const tabReg = document.getElementById('tabBtnMemberRegister');
+            const errLogin = document.getElementById('errorMemberMsg');
+            const errReg = document.getElementById('errorMemberRegisterMsg');
+
+            if (errLogin) errLogin.classList.add('hidden');
+            if (errReg) errReg.classList.add('hidden');
+
+            if (mode === 'register') {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = "py-2 rounded-lg text-xs font-bold transition-all bg-white text-navy-950 shadow-xs";
+                tabLogin.className = "py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-navy-950";
+            } else {
+                regForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                tabLogin.className = "py-2 rounded-lg text-xs font-bold transition-all bg-white text-navy-950 shadow-xs";
+                tabReg.className = "py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-navy-950";
+            }
+        }
+
+        // Handle Daftar Member Baru (Simpan ke Tabel Users MySQL)
+        async function handleUnifiedMemberRegisterSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('regMemberName').value.trim();
+            const phone = document.getElementById('regMemberPhone').value.trim();
+            const email = document.getElementById('regMemberEmail').value.trim();
+            const password = document.getElementById('regMemberPass').value;
+            const password_confirmation = document.getElementById('regMemberPassConfirm').value;
+            const errEl = document.getElementById('errorMemberRegisterMsg');
+            const btn = document.getElementById('btnRegisterMember');
+
+            if (password !== password_confirmation) {
+                if (errEl) {
+                    errEl.textContent = '❌ Konfirmasi password tidak cocok!';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> MENDAFTARKAN...`;
+
+            const res = await postJson("{{ route('auth.member.register') }}", {
+                name, phone, email, password, password_confirmation
+            });
+
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+
+            if (!res.ok) {
+                let errMsg = res.data.message || 'Gagal mendaftarkan member.';
+                if (res.data.errors) {
+                    const firstKey = Object.keys(res.data.errors)[0];
+                    if (firstKey && res.data.errors[firstKey][0]) {
+                        errMsg = res.data.errors[firstKey][0];
+                    }
+                }
+                if (errEl) {
+                    errEl.textContent = '❌ ' + errMsg;
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errEl) errEl.classList.add('hidden');
+            window.APP_AUTH.memberName = res.data.member_name;
+            activateMemberUI(res.data.member_name);
+            if (typeof renderDateStrip === "function") renderDateStrip();
+            if (typeof renderScheduleTable === "function") renderScheduleTable();
+            closeUnifiedLoginModal();
+            alert('✅ ' + (res.data.message || 'Pendaftaran Member berhasil!'));
         }
 
         function backToRoleSelect() {

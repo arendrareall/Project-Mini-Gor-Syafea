@@ -32,31 +32,16 @@ class AuthController extends Controller
             })
             ->first();
 
-        if ($member) {
-            if (! Hash::check($password, $member->password)) {
-                return response()->json([
-                    'message' => 'Password member salah! Gunakan password member yang benar (Default: member123).',
-                ], 422);
-            }
-        } else {
-            // Dukung pendaftaran/login cepat member terdaftar dengan sandi standar member123
-            if ($password !== 'member123') {
-                return response()->json([
-                    'message' => 'Password member salah! Gunakan password member yang benar (Default: member123).',
-                ], 422);
-            }
+        if (! $member) {
+            return response()->json([
+                'message' => 'Akun member belum terdaftar. Silakan klik tab "Daftar Baru" untuk mendaftar.',
+            ], 422);
+        }
 
-            $slug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '.', $identity));
-            $uniqueEmail = trim($slug, '.') . '.' . substr(md5($identity . microtime()), 0, 5) . '@member.syafea.test';
-
-            $member = User::create([
-                'name' => $identity,
-                'username' => User::where('username', $identity)->exists() ? $identity . '_' . rand(10, 99) : $identity,
-                'role' => 'member',
-                'email' => $uniqueEmail,
-                'phone' => preg_match('/^[0-9+]{8,15}$/', $identity) ? $identity : null,
-                'password' => Hash::make($password),
-            ]);
+        if (! Hash::check($password, $member->password)) {
+            return response()->json([
+                'message' => 'Password member salah! Silakan periksa kembali password Anda.',
+            ], 422);
         }
 
         $request->session()->put('member_id', $member->id);
@@ -66,6 +51,62 @@ class AuthController extends Controller
             'success' => true,
             'member_name' => $member->name,
         ]);
+    }
+
+    /**
+     * Pendaftaran Member Syafea baru ke tabel users database MySQL.
+     */
+    public function registerMember(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'phone' => ['required', 'string', 'min:8', 'max:25'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.min' => 'Nama lengkap minimal 2 karakter.',
+            'phone.required' => 'Nomor WhatsApp wajib diisi.',
+            'phone.min' => 'Nomor WhatsApp minimal 8 digit.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar sebagai Member. Silakan login.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        $name = trim($validated['name']);
+        $phone = trim($validated['phone']);
+        $email = strtolower(trim($validated['email']));
+
+        if (User::where('phone', $phone)->where('role', 'member')->exists()) {
+            return response()->json([
+                'message' => 'Nomor WhatsApp ini sudah terdaftar sebagai Member. Silakan login.',
+            ], 422);
+        }
+
+        $username = User::where('username', $name)->exists()
+            ? $name . '_' . random_int(100, 999)
+            : $name;
+
+        $member = User::create([
+            'name' => $name,
+            'username' => $username,
+            'role' => 'member',
+            'email' => $email,
+            'phone' => $phone,
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        $request->session()->put('member_id', $member->id);
+        $request->session()->put('member_name', $member->name);
+
+        return response()->json([
+            'success' => true,
+            'member_name' => $member->name,
+            'message' => "Pendaftaran Member berhasil! Selamat datang, {$member->name}.",
+        ], 201);
     }
 
     /**
