@@ -268,21 +268,19 @@
 
 </div>
 
-<!-- Modal Success & Cetak Nota -->
+<!-- Modal Success Pemesanan -->
 <div id="successModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-slate-200 shadow-2xl relative text-center">
         <div class="w-14 h-14 bg-gradient-to-tr from-tosca-50 to-cyan-100 border border-tosca-200 text-tosca-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
             <i class="fa-solid fa-check text-2xl"></i>
         </div>
         <h3 class="text-lg font-bold text-navy-950 mb-1">Pembayaran Berhasil Dikirim!</h3>
-        <p class="text-xs text-slate-500 mb-4">Pemesanan Anda telah dicatat dengan status <strong class="text-amber-600 font-bold">Menunggu ACC Admin</strong>. Petugas admin pengelola akan segera memverifikasi pembayaran Anda.</p>
-        
-        <!-- Fitur 3.3 Cetak Nota Pembayaran -->
-        <button type="button" onclick="printReceipt()" class="w-full py-2.5 bg-gradient-to-r from-tosca-600 to-cyan-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md shadow-tosca-500/20 mb-2">
-            <i class="fa-solid fa-print"></i> Cetak Nota Pembayaran
-        </button>
+        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+            Pemesanan Anda telah dicatat dengan status <strong class="text-amber-600 font-bold">Menunggu ACC Admin</strong>.
+            <span class="block mt-1.5 text-slate-500">Nota pembayaran resmi hanya diterbitkan &amp; dicetak oleh <strong>Admin Pengelola</strong> setelah pembayaran diverifikasi.</span>
+        </p>
 
-        <button type="button" onclick="finishBooking()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-wider transition-all">
+        <button type="button" onclick="finishBooking()" class="w-full py-2.5 bg-gradient-to-r from-tosca-600 to-cyan-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all shadow-md shadow-tosca-500/20">
             Kembali ke Beranda
         </button>
     </div>
@@ -403,67 +401,6 @@
             successModal.classList.remove('hidden');
             successModal.classList.add('flex');
         }
-    }
-
-    function printReceipt() {
-        if (!lastBookingReceipt) return;
-        const printWindow = window.open('', '', 'width=650,height=750');
-        printWindow.document.write(`
-            <html>
-            <head>
-                <title>Nota Pembayaran - Mini GOR Syafea</title>
-                <style>
-                    body { font-family: 'Inter', -apple-system, sans-serif, Arial; padding: 30px; color: #0f172a; max-width: 500px; margin: auto; }
-                    .header { text-align: center; border-bottom: 2px dashed #0d9488; padding-bottom: 16px; margin-bottom: 20px; }
-                    .brand { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; color: #0a1128; margin: 0; }
-                    .desc { font-size: 11px; color: #64748b; margin-top: 4px; }
-                    .badge { display: inline-block; padding: 4px 12px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 999px; font-size: 10px; font-weight: bold; margin-top: 10px; letter-spacing: 1px; }
-                    .details { margin: 16px 0; }
-                    .row { display: flex; justify-content: space-between; font-size: 13px; margin: 8px 0; }
-                    .label { color: #64748b; }
-                    .value { font-weight: bold; color: #0f172a; text-align: right; }
-                    .total-box { border-top: 2px dashed #0d9488; border-bottom: 2px dashed #0d9488; padding: 14px 0; margin-top: 18px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 900; color: #0d9488; }
-                    .footer { text-align: center; margin-top: 30px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
-                </style>
-            </head>
-            <body>
-                <div class="header">
-                    <h1 class="brand">MINI GOR SYAFEA</h1>
-                    <p class="desc">Sistem Informasi Pencatatan Penyewaan Lapangan<br>Kelompok 404 Founders - Telkom University</p>
-                    <span class="badge">BUKTI RESMI TRANSAKSI PENYEWAAN</span>
-                </div>
-                
-                <div class="details">
-                    <div class="row"><span class="label">No. Transaksi</span><span class="value">${lastBookingReceipt.id}</span></div>
-                    <div class="row"><span class="label">Tanggal Booking</span><span class="value">${lastBookingReceipt.date}</span></div>
-                    <div class="row"><span class="label">Nama Penyewa</span><span class="value">${lastBookingReceipt.name}</span></div>
-                    <div class="row"><span class="label">Tipe Akun</span><span class="value">${lastBookingReceipt.type}</span></div>
-                    <div class="row"><span class="label">Jadwal Sewa</span><span class="value">${lastBookingReceipt.schedule}</span></div>
-                    <div class="row"><span class="label">Metode Pembayaran</span><span class="value">${lastBookingReceipt.method.toUpperCase()}</span></div>
-                    <div class="row"><span class="label">Status Verifikasi</span><span class="value" style="color:#d97706;">Pending (Menunggu ACC Admin)</span></div>
-                    <div class="row"><span class="label">Admin Penanggung Jawab</span><span class="value" style="color:#64748b;">${lastBookingReceipt.verified_by && lastBookingReceipt.verified_by !== '-' ? lastBookingReceipt.verified_by : 'Menunggu ACC Petugas Admin'}</span></div>
-                </div>
-
-                <div class="total-box">
-                    <span>TOTAL PEMBAYARAN</span>
-                    <span>${lastBookingReceipt.price}</span>
-                </div>
-
-                <div style="margin-top: 20px; text-align: right; font-size: 11px;">
-                    <div>Petugas Penanggung Jawab:</div>
-                    <div style="font-weight: bold; margin-top: 25px; text-decoration: underline; color: #64748b;">(Menunggu Verifikasi Staf Admin)</div>
-                    <div style="font-size: 10px; color: #94a3b8;">Admin Pengelola Mini GOR Syafea</div>
-                </div>
-
-                <div class="footer">
-                    <p>Terima kasih telah melakukan pemesanan di Mini GOR Syafea.</p>
-                    <p>Simpan nota ini dan tunjukkan kepada petugas saat check-in di lapangan.</p>
-                </div>
-                <script>window.print();<\/script>
-            </body>
-            </html>
-        `);
-        printWindow.document.close();
     }
 
     function finishBooking() {

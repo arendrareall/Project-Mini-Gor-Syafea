@@ -141,7 +141,7 @@
                             <span class="text-[9px] text-tosca-700 font-bold block uppercase leading-none">Member Aktif</span>
                             <span id="memberNameDisplay" class="text-xs font-extrabold text-navy-950">Member</span>
                         </div>
-                        <button type="button" onclick="openHistoryModal()" class="ml-1 text-tosca-600 hover:text-tosca-800 text-xs" title="Riwayat & Cetak Nota">
+                        <button type="button" onclick="openHistoryModal()" class="ml-1 text-tosca-600 hover:text-tosca-800 text-xs" title="Riwayat Pesanan">
                             <i class="fa-solid fa-receipt"></i>
                         </button>
                         <button type="button" onclick="logoutMember()" class="text-slate-400 hover:text-rose-600 text-xs" title="Keluar Member">
@@ -393,7 +393,7 @@
                             <th class="py-3 px-3.5">Tipe Akun</th>
                             <th class="py-3 px-3.5">Total</th>
                             <th class="py-3 px-3.5">Status</th>
-                            <th class="py-3 px-3.5 text-center">Nota</th>
+                            <th class="py-3 px-3.5 text-center">Nota Resmi</th>
                         </tr>
                     </thead>
                     <tbody id="historyTableBody" class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -705,26 +705,31 @@
 
             if (subtitle) {
                 subtitle.innerText = isMember 
-                    ? `Daftar transaksi penyewaan milik: ${isMember} (Member)` 
-                    : "Daftar transaksi sewa lapangan & cetak bukti transaksi";
+                    ? `Daftar transaksi penyewaan milik: ${isMember} (Member) • Cetak nota resmi tersedia melalui Admin` 
+                    : "Daftar transaksi sewa lapangan • Cetak nota resmi hanya melalui Admin";
             }
 
             tbody.innerHTML = "";
-            userHistory.forEach((item, idx) => {
+            userHistory.forEach((item) => {
                 const isRejected = item.status && item.status.includes('Ditolak');
+                const isVerified = item.status && item.status.includes('Terverifikasi');
                 const statusClass = isRejected 
                     ? "bg-rose-50 text-rose-700 border border-rose-200" 
-                    : "bg-blue-50 text-blue-700 border border-blue-200";
+                    : (isVerified ? "bg-tosca-50 text-tosca-700 border border-tosca-200" : "bg-amber-50 text-amber-700 border border-amber-200");
 
-                const printButtonHtml = isRejected ? `
-                    <button type="button" disabled class="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed opacity-60 mx-auto" title="Pesanan ditolak - Nota tidak dapat dicetak">
-                        <i class="fa-solid fa-ban text-rose-400"></i> <span>Ditolak</span>
-                    </button>
+                const notaInfoHtml = isRejected ? `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-[10px] font-semibold">
+                        <i class="fa-solid fa-ban"></i> Dibatalkan
+                    </span>
+                ` : (isVerified ? `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[10px] font-semibold" title="Nota resmi hanya dicetak oleh petugas admin">
+                        <i class="fa-solid fa-user-shield text-cyan-600"></i> Via Admin (${item.verified_by || 'Petugas'})
+                    </span>
                 ` : `
-                    <button type="button" onclick="printReceiptDirect(${idx})" class="px-3 py-1.5 bg-gradient-to-r from-tosca-600 to-cyan-600 hover:opacity-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all" title="Cetak Nota Pembayaran">
-                        <i class="fa-solid fa-print"></i> <span>Cetak Nota</span>
-                    </button>
-                `;
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-[10px] font-semibold">
+                        <i class="fa-solid fa-clock"></i> Menunggu ACC
+                    </span>
+                `);
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
@@ -741,94 +746,11 @@
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusClass}">${item.status}</span>
                         </td>
                         <td class="py-3 px-3.5 text-center">
-                            ${printButtonHtml}
+                            ${notaInfoHtml}
                         </td>
                     </tr>
                 `;
             });
-        }
-
-        function printReceiptDirect(idx) {
-            const isMember = localStorage.getItem('syafea_member');
-            let allHistory = JSON.parse(localStorage.getItem('syafea_history')) || [];
-            let userHistory = allHistory.filter(item => {
-                return isMember ? ((item.type && item.type.includes(isMember)) || (item.name && item.name.includes(isMember))) : (item.type && item.type.includes("Tamu"));
-            });
-            if (userHistory.length === 0) userHistory = allHistory;
-            const item = userHistory[idx];
-            if (!item) return;
-
-            // Validasi: Jika status ditolak, tolak pencetakan nota
-            if (item.status && item.status.includes('Ditolak')) {
-                alert('❌ Mohon maaf, pesanan ini telah DITOLAK oleh admin pengelola sehingga nota pembayaran resmi tidak dapat diterbitkan.');
-                return;
-            }
-
-            const printWindow = window.open('', '', 'width=650,height=750');
-            printWindow.document.write(`
-                <html>
-                <head>
-                    <title>Nota Pembayaran - ${item.id} - Mini GOR Syafea</title>
-                    <style>
-                        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 30px; color: #0f172a; max-width: 500px; margin: auto; }
-                        .header { text-align: center; border-bottom: 2px dashed #0d9488; padding-bottom: 16px; margin-bottom: 20px; }
-                        .brand { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; color: #0a1128; margin: 0; }
-                        .desc { font-size: 11px; color: #64748b; margin-top: 4px; line-height: 1.4; }
-                        .badge { display: inline-block; padding: 4px 12px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 999px; font-size: 10px; font-weight: bold; margin-top: 10px; letter-spacing: 1px; }
-                        .details { margin: 18px 0; }
-                        .row { display: flex; justify-content: space-between; font-size: 13px; margin: 8px 0; }
-                        .label { color: #64748b; font-weight: 500; }
-                        .value { font-weight: bold; color: #0f172a; text-align: right; }
-                        .total-box { border-top: 2px dashed #0d9488; border-bottom: 2px dashed #0d9488; padding: 14px 0; margin-top: 18px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 900; color: #0d9488; }
-                        .footer { text-align: center; margin-top: 28px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
-                        @media print {
-                            body { padding: 10px; }
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <h1 class="brand">MINI GOR SYAFEA</h1>
-                        <p class="desc">Sistem Informasi Pencatatan Penyewaan Lapangan<br>Kelompok 404 Founders - Telkom University Surabaya</p>
-                        <span class="badge">BUKTI RESMI TRANSAKSI PENYEWAAN</span>
-                    </div>
-                    
-                    <div class="details">
-                        <div class="row"><span class="label">No. Transaksi</span><span class="value">${item.id}</span></div>
-                        <div class="row"><span class="label">Tanggal Booking</span><span class="value">${item.date}</span></div>
-                        <div class="row"><span class="label">Nama Penyewa</span><span class="value">${item.name || (isMember || "Penyewa")}</span></div>
-                        <div class="row"><span class="label">Kategori</span><span class="value">${item.type}</span></div>
-                        <div class="row"><span class="label">Jadwal Sewa</span><span class="value">${item.schedule}</span></div>
-                        <div class="row"><span class="label">Metode Pembayaran</span><span class="value">${(item.method || 'QRIS').toUpperCase()}</span></div>
-                        <div class="row"><span class="label">Status Verifikasi</span><span class="value" style="color:#0f766e;">${item.status}</span></div>
-                        <div class="row"><span class="label">Admin Verifikator</span><span class="value" style="color:#2563eb;">${item.verified_by || 'Ariel Arendra'}</span></div>
-                    </div>
-
-                    <div class="total-box">
-                        <span>TOTAL PEMBAYARAN</span>
-                        <span>${item.price}</span>
-                    </div>
-
-                    <div style="margin-top: 20px; text-align: right; font-size: 11px;">
-                        <div>Admin yang Bertanggung Jawab:</div>
-                        <div style="font-weight: bold; margin-top: 25px; text-decoration: underline;">${item.verified_by || 'Ariel Arendra'}</div>
-                        <div style="font-size: 10px; color: #94a3b8;">Admin Pengelola Mini GOR Syafea</div>
-                    </div>
-
-                    <div class="footer">
-                        <p>Terima kasih telah melakukan pemesanan di Mini GOR Syafea.</p>
-                        <p>Simpan nota ini dan tunjukkan kepada petugas saat check-in di lapangan.</p>
-                        <p style="font-size: 10px; margin-top: 8px;">Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
-                    </div>
-                    <script>
-                        window.onload = function() {
-                            window.print();
-                        };
-                    <\/script>
-                </body>
-                </html>
-            `);
-            printWindow.document.close();
         }
     </script>
 
