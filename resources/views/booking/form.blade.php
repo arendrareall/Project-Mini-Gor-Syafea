@@ -328,15 +328,20 @@
 
     function copyRekening() {
         const text = document.getElementById('bankNumberDisplay').innerText;
-        navigator.clipboard.writeText(text);
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).catch(() => {});
+        }
         const btnText = document.getElementById('btnCopyText');
         btnText.innerText = "Tersalin!";
+        showSyafeaToast("Nomor rekening berhasil disalin: " + text, 'success');
         setTimeout(() => { btnText.innerText = "Salin Rekening"; }, 2000);
     }
 
     function copyEwallet() {
         const text = document.getElementById('ewalletNumberDisplay').innerText;
-        navigator.clipboard.writeText(text);
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).catch(() => {});
+        }
         showSyafeaToast("Nomor E-Wallet berhasil disalin: " + text, 'success');
     }
 

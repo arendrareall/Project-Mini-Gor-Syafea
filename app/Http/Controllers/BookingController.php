@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class BookingController extends Controller
 {
@@ -231,6 +232,7 @@ class BookingController extends Controller
         });
 
         if (! $booking) {
+            Storage::disk('public')->delete($proofPath);
             return $this->errorResponse($request, 'Maaf, slot jadwal ini baru saja dipesan oleh pengguna lain.');
         }
 
