@@ -650,11 +650,14 @@
             if (typeof renderDateStrip === "function") renderDateStrip();
             if (typeof renderScheduleTable === "function") renderScheduleTable();
             closeUnifiedLoginModal();
-            showSyafeaAlert({
+            await showSyafeaAlert({
                 type: 'success',
                 title: 'Pendaftaran Member Berhasil',
                 message: res.data.message || 'Akun Member Syafea Anda sudah aktif!'
             });
+            if (window.location.pathname.includes('pemesanan')) {
+                window.location.reload();
+            }
         }
 
         function backToRoleSelect() {
@@ -692,6 +695,9 @@
                 renderScheduleTable();
             }
             closeUnifiedLoginModal();
+            if (window.location.pathname.includes('pemesanan')) {
+                window.location.reload();
+            }
         }
 
         // Handle Login Admin (Validasi Backend Laravel)

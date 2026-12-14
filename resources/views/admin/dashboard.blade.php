@@ -51,6 +51,9 @@
         .dot-indicator.pending {
             background-color: #f59e0b;
         }
+        .dot-indicator.offline {
+            background-color: #f43f5e;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between border-t-4 border-tosca-500">
