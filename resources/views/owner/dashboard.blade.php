@@ -110,7 +110,7 @@
     <div id="ownerContent" style="display:none;" class="w-full flex flex-col md:flex-row flex-grow">
 
         <!-- SIDEBAR DEEP NAVY -->
-        <aside class="w-full md:w-64 bg-navy-950 text-slate-300 border-r border-slate-800 flex flex-col justify-between">
+        <aside class="w-full md:w-64 bg-navy-950 text-slate-300 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col justify-between md:sticky md:top-0 md:h-screen">
             <div>
                 <div class="h-16 flex items-center px-6 border-b border-slate-800/80 gap-3">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-tosca-500 via-cyan-600 to-blue-600 text-white flex items-center justify-center font-black shadow-md shadow-tosca-500/20">

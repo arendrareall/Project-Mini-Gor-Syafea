@@ -3,7 +3,7 @@
 @section('title', 'Formulir Pemesanan & Pembayaran - Mini GOR Syafea')
 
 @section('content')
-<div class="max-w-xl mx-auto py-4">
+<div class="max-w-2xl mx-auto py-4">
     
     <!-- Form Card Container -->
     <div class="white-card rounded-3xl p-6 sm:p-8 relative overflow-hidden glow-effect-tosca">

@@ -128,19 +128,19 @@
     <div id="adminContent" style="display:none;" class="flex-grow flex flex-col justify-between">
 
         <!-- HEADER / NAVBAR ADMIN -->
-        <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <button type="button" onclick="openAdminLogoutModal('{{ route('booking.index') }}')" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-tosca-500 via-cyan-600 to-blue-700 text-white flex items-center justify-center font-black text-xl shadow-md shadow-tosca-500/20 hover:opacity-95 transition-all" title="Kunci Panel & Ke Beranda">
                         <i class="fa-solid fa-volleyball"></i>
                     </button>
                     <div>
-                        <span class="font-extrabold text-navy-950 tracking-tight text-lg block leading-none">PANEL PENGELOLA</span>
+                        <span class="font-extrabold text-navy-950 tracking-tight text-base sm:text-lg block leading-none">PANEL PENGELOLA</span>
                         <span class="text-[10px] font-bold text-tosca-600 tracking-widest uppercase">MINI GOR SYAFEA</span>
                     </div>
                 </div>
 
-                <nav class="flex items-center gap-2">
+                <nav class="flex flex-wrap items-center gap-2">
                     <!-- Badge Petugas Admin Terkunci Sesuai Login (Anti-Kecurangan) -->
                     <div class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-cyan-900 bg-cyan-50 border border-cyan-200 flex items-center gap-1.5 shadow-2xs">
                         <i class="fa-solid fa-user-shield text-cyan-600"></i>
@@ -210,8 +210,9 @@
                         </div>
                         <p class="text-xs text-slate-500">Seluruh booking wajib di-ACC oleh admin. Pesanan Member otomatis diposisikan paling atas untuk diprioritaskan.</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <input type="date" value="{{ date('Y-m-d') }}" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none">
+                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 w-fit">
+                        <i class="fa-regular fa-calendar text-tosca-600 text-xs"></i>
+                        <span class="text-xs font-bold text-slate-600">{{ date('d M Y') }}</span>
                     </div>
                 </div>
 
