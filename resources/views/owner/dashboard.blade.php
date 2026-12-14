@@ -315,19 +315,19 @@
     </div><!-- end #ownerContent -->
 
     <script>
-        const OWNER_CREDENTIALS = { username: 'pemilik_syafea', password: 'owner123' };
+        const IS_OWNER_LOGGED_IN = @json($isOwnerLoggedIn);
+        const INITIAL_REPORT = @json($initialReport);
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         let rekapChartInstance = null;
         let currentChartMode = 'daily'; // 'daily' atau 'monthly'
-        let ownerAllHistory = [];
         let ownerFilteredHistory = [];
 
         const INDO_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         const INDO_MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
         document.addEventListener('DOMContentLoaded', () => {
-            const isLoggedIn = sessionStorage.getItem('owner_logged_in') === 'true';
-            if (isLoggedIn) {
+            if (IS_OWNER_LOGGED_IN) {
                 showOwnerContent();
             } else {
                 document.getElementById('ownerContent').style.display = 'none';
@@ -335,14 +335,29 @@
             }
         });
 
-        function handleOwnerLogin(e) {
-            e.preventDefault();
-            const user = document.getElementById('ownerUser').value.trim();
-            const pass = document.getElementById('ownerPass').value;
+        async function postOwnerJson(url, payload) {
+            const resp = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': CSRF_TOKEN
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await resp.json().catch(() => ({}));
+            return { ok: resp.ok, status: resp.status, data };
+        }
 
-            if (user === OWNER_CREDENTIALS.username && pass === OWNER_CREDENTIALS.password) {
-                sessionStorage.setItem('owner_logged_in', 'true');
-                showOwnerContent();
+        async function handleOwnerLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('ownerUser').value.trim();
+            const password = document.getElementById('ownerPass').value;
+
+            const res = await postOwnerJson("{{ route('auth.owner.login') }}", { username, password });
+
+            if (res.ok) {
+                window.location.reload();
             } else {
                 let errEl = document.getElementById('ownerLoginError');
                 if (!errEl) {
@@ -351,7 +366,7 @@
                     errEl.className = 'p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold mt-2';
                     document.querySelector('#ownerLoginModal form').appendChild(errEl);
                 }
-                errEl.textContent = '❌ Username atau password salah!';
+                errEl.textContent = '❌ ' + (res.data.message || 'Username atau password salah!');
                 document.getElementById('ownerPass').value = '';
                 document.getElementById('ownerPass').focus();
             }
@@ -360,7 +375,12 @@
         function showOwnerContent() {
             document.getElementById('ownerLoginModal').style.display = 'none';
             document.getElementById('ownerContent').style.display = 'flex';
-            initOwnerData();
+            if (INITIAL_REPORT && INITIAL_REPORT.transactions) {
+                ownerFilteredHistory = INITIAL_REPORT.transactions;
+                renderFilteredData();
+            } else {
+                applyOwnerFilters();
+            }
         }
 
         let pendingOwnerRedirectUrl = null;
@@ -392,170 +412,40 @@
             }
         }
 
-        function handleConfirmOwnerLogout(e) {
+        async function handleConfirmOwnerLogout(e) {
             e.preventDefault();
-            const pass = document.getElementById('inputOwnerLogoutPass').value;
+            const password = document.getElementById('inputOwnerLogoutPass').value;
             const errEl = document.getElementById('errorOwnerLogoutMsg');
+            const targetUrl = pendingOwnerRedirectUrl;
 
-            if (pass === OWNER_CREDENTIALS.password) {
-                const targetUrl = pendingOwnerRedirectUrl;
+            const res = await postOwnerJson("{{ route('auth.owner.logout') }}", { password, redirect_to: targetUrl });
+
+            if (res.ok) {
                 pendingOwnerRedirectUrl = null;
-
-                sessionStorage.removeItem('owner_logged_in');
                 closeOwnerLogoutModal();
                 alert('✅ Portal Pemilik GOR berhasil dikunci dan dilogout dengan aman.');
 
                 if (targetUrl) {
                     window.location.href = targetUrl;
-                    return;
+                } else {
+                    window.location.reload();
                 }
-
-                document.getElementById('ownerContent').style.display = 'none';
-                document.getElementById('ownerUser').value = '';
-                document.getElementById('ownerPass').value = '';
-                const errLoginEl = document.getElementById('ownerLoginError');
-                if (errLoginEl) errLoginEl.remove();
-                document.getElementById('ownerLoginModal').style.display = 'flex';
             } else {
-                if (errEl) errEl.classList.remove('hidden');
+                if (errEl) {
+                    errEl.textContent = '❌ ' + (res.data.message || 'Password pemilik salah!');
+                    errEl.classList.remove('hidden');
+                }
                 document.getElementById('inputOwnerLogoutPass').value = '';
                 document.getElementById('inputOwnerLogoutPass').focus();
             }
         }
 
-        // Inisialisasi Data Sampel Kaya Rentang Tanggal (Mei, Juni, Juli, dst.)
-        function initOwnerData() {
-            let history = JSON.parse(localStorage.getItem('syafea_history'));
-
-            // Pastikan data mencakup variasi tanggal (misal 6 Mei - 6 Juni) agar chart interaktif
-            const sampleHistory = [
-                {
-                    id: "#GOR-1011",
-                    date: "06-05-2026",
-                    name: "Budi Santoso",
-                    schedule: "06-05-2026 (08:00 - 11:00)",
-                    type: "Member Syafea",
-                    price: "Rp 40.000",
-                    method: "QRIS",
-                    status: "Aktif / Terverifikasi",
-                    isMember: true,
-                    verified_by: "Ariel Arendra"
-                },
-                {
-                    id: "#GOR-1022",
-                    date: "14-05-2026",
-                    name: "Tim PB Djarum Muda",
-                    schedule: "14-05-2026 (16:00 - 19:00)",
-                    type: "Member Syafea",
-                    price: "Rp 40.000",
-                    method: "TRANSFER BANK BCA",
-                    status: "Aktif / Terverifikasi",
-                    isMember: true,
-                    verified_by: "Ariel Arendra"
-                },
-                {
-                    id: "#GOR-1033",
-                    date: "25-05-2026",
-                    name: "Komunitas Voli Rungkut",
-                    schedule: "25-05-2026 (19:00 - 22:00)",
-                    type: "Tamu (Regular)",
-                    price: "Rp 50.000",
-                    method: "QRIS",
-                    status: "Aktif / Terverifikasi",
-                    isMember: false,
-                    verified_by: "Ariel Arendra"
-                },
-                {
-                    id: "#GOR-1044",
-                    date: "01-06-2026",
-                    name: "Ahmad Dani",
-                    schedule: "01-06-2026 (13:00 - 16:00)",
-                    type: "Tamu (Regular)",
-                    price: "Rp 50.000",
-                    method: "TRANSFER BANK BCA",
-                    status: "Aktif / Terverifikasi",
-                    isMember: false,
-                    verified_by: "Ariel Arendra"
-                },
-                {
-                    id: "#GOR-1055",
-                    date: "06-06-2026",
-                    name: "Ariel Arendra",
-                    schedule: "06-06-2026 (08:00 - 10:00)",
-                    type: "Member Syafea",
-                    price: "Rp 28.000",
-                    method: "QRIS",
-                    status: "Aktif / Terverifikasi",
-                    isMember: true,
-                    verified_by: "Ariel Arendra"
-                },
-                {
-                    id: "#GOR-1066",
-                    date: "18-06-2026",
-                    name: "Fajar Alfian & Rekan",
-                    schedule: "18-06-2026 (16:00 - 19:00)",
-                    type: "Member Syafea",
-                    price: "Rp 40.000",
-                    method: "MANDIRI TRANSFER",
-                    status: "Aktif / Terverifikasi",
-                    isMember: true,
-                    verified_by: "Ariel Arendra"
-                },
-                {
-                    id: "#GOR-1077",
-                    date: "10-07-2026",
-                    name: "PB Tangkas Syafea",
-                    schedule: "10-07-2026 (19:00 - 20:00)",
-                    type: "Member Syafea",
-                    price: "Rp 15.000",
-                    method: "QRIS",
-                    status: "Aktif / Terverifikasi",
-                    isMember: true,
-                    verified_by: "Ariel Arendra"
-                }
-            ];
-
-            if (!history || history.length === 0) {
-                history = sampleHistory;
-                localStorage.setItem('syafea_history', JSON.stringify(history));
-                localStorage.setItem('syafea_owner_seeded', 'true');
-            } else if (!localStorage.getItem('syafea_owner_seeded')) {
-                // Gabungkan data historis Mei-Juni tanpa menimpa booking baru milik pengguna
-                const existingIds = new Set(history.map(h => h.id));
-                const missingSamples = sampleHistory.filter(s => !existingIds.has(s.id));
-                history = [...history, ...missingSamples];
-                localStorage.setItem('syafea_history', JSON.stringify(history));
-                localStorage.setItem('syafea_owner_seeded', 'true');
-            }
-
-            ownerAllHistory = history;
-            applyOwnerFilters();
-        }
-
         // Ekstraksi Tanggal dari Data Item Transaksi
         function parseItemDate(item) {
-            let str = "";
-            if (item.schedule) {
-                const m = item.schedule.match(/(\d{1,4}[-/]\d{1,2}[-/]\d{1,4})/);
-                if (m) str = m[1];
+            if (item.booking_date) {
+                return new Date(item.booking_date + 'T00:00:00');
             }
-            if (!str && item.date) {
-                const m = item.date.match(/(\d{1,4}[-/]\d{1,2}[-/]\d{1,4})/);
-                if (m) str = m[1];
-                else str = item.date;
-            }
-            if (!str) return new Date();
-
-            const p = str.split(/[-/]/);
-            if (p.length === 3) {
-                if (p[0].length === 4) {
-                    return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
-                } else {
-                    return new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
-                }
-            }
-            const d = new Date(str);
-            return isNaN(d.getTime()) ? new Date() : d;
+            return new Date();
         }
 
         // Format tanggal YYYY-MM-DD untuk komparasi
@@ -600,8 +490,8 @@
             applyOwnerFilters();
         }
 
-        // Terapkan Filter Tanggal
-        function applyOwnerFilters() {
+        // Terapkan Filter Tanggal langsung ke Backend Database
+        async function applyOwnerFilters() {
             const startVal = document.getElementById('filterStartDate').value;
             const endVal = document.getElementById('filterEndDate').value;
             const infoText = document.getElementById('filterInfoText');
@@ -623,14 +513,24 @@
                 infoText.innerText = "Menampilkan seluruh data transaksi riwayat penyewaan";
             }
 
-            ownerFilteredHistory = ownerAllHistory.filter(item => {
-                const itemD = parseItemDate(item);
-                if (startDate && itemD < startDate) return false;
-                if (endDate && itemD > endDate) return false;
-                return true;
-            });
+            const params = new URLSearchParams();
+            if (startVal) params.set('start_date', startVal);
+            if (endVal) params.set('end_date', endVal);
 
-            renderFilteredData();
+            try {
+                const resp = await fetch(`{{ route('owner.report') }}?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (resp.status === 401) {
+                    window.location.reload();
+                    return;
+                }
+                const data = await resp.json();
+                ownerFilteredHistory = data.transactions || [];
+                renderFilteredData();
+            } catch (err) {
+                console.error('Gagal mengambil laporan dari server:', err);
+            }
         }
 
         // Render Data ke Stats Cards, Tabel, dan Chart
@@ -688,7 +588,7 @@
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-3.5 px-4 font-bold text-navy-950">${item.id}</td>
+                        <td class="py-3.5 px-4 font-bold text-navy-950">${item.code || item.id}</td>
                         <td class="py-3.5 px-4">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${item.name || item.type}</span>
                         </td>
@@ -884,7 +784,7 @@
 
                 dataRows.push([
                     idx + 1,
-                    item.id,
+                    item.code || item.id,
                     item.name || item.type,
                     item.type,
                     item.schedule,

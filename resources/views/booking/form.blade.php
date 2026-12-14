@@ -31,11 +31,11 @@
         <form id="orderForm" action="{{ route('booking.store') }}" method="POST" enctype="multipart/form-data" onsubmit="handleSubmitBooking(event)" class="space-y-4">
             @csrf
 
-            <!-- Hidden Field untuk Data Booking -->
-            <input type="hidden" name="booking_date" id="inputBookingDate">
-            <input type="hidden" name="booking_time" id="inputBookingTime">
-            <input type="hidden" name="booking_price" id="inputBookingPrice">
-            <input type="hidden" name="user_type" id="inputUserType">
+            <!-- Hidden Field untuk Data Booking (Tervalidasi Backend) -->
+            <input type="hidden" name="booking_date" id="inputBookingDate" value="{{ $bookingDateYmd }}">
+            <input type="hidden" name="booking_time" id="inputBookingTime" value="{{ $bookingTime }}">
+            <input type="hidden" name="booking_price" id="inputBookingPrice" value="{{ $bookingPriceFormatted }}">
+            <input type="hidden" name="user_type" id="inputUserType" value="{{ $userType }}">
 
             <!-- Input: Nama Lengkap Penyewa -->
             <div>
@@ -47,7 +47,7 @@
                         <i class="fa-regular fa-user text-sm"></i>
                     </div>
                     <input type="text" name="full_name" id="fullName" required placeholder="Masukkan nama lengkap penyewa" 
-                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20 transition-all" value="{{ old('full_name') }}">
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tosca-500 focus:bg-white focus:ring-2 focus:ring-tosca-400/20 transition-all" value="{{ old('full_name', $memberName) }}">
                 </div>
                 @error('full_name')
                     <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span>
@@ -92,13 +92,14 @@
             <div class="p-4 rounded-2xl bg-gradient-to-r from-tosca-50/80 via-cyan-50/80 to-blue-50/80 border border-tosca-200 flex items-center justify-between my-2 shadow-xs">
                 <div>
                     <span class="text-[11px] font-bold text-tosca-700 block mb-0.5 uppercase tracking-wide">Total Tagihan Penyewaan</span>
-                    <span id="displayPrice" class="text-2xl font-black bg-gradient-to-r from-tosca-600 to-blue-700 bg-clip-text text-transparent">Rp 50.000</span>
+                    <span id="displayPrice" class="text-2xl font-black bg-gradient-to-r from-tosca-600 to-blue-700 bg-clip-text text-transparent">{{ $bookingPriceFormatted }}</span>
+                    <span class="text-[11px] font-semibold text-slate-500 block mt-0.5">{{ $userType }}</span>
                 </div>
                 <div class="text-right">
                     <span id="displayDate" class="inline-block px-3 py-1 rounded-lg bg-white text-navy-950 border border-tosca-200 text-xs font-bold shadow-sm">
-                        {{ date('d-m-Y') }}
+                        {{ $bookingDateFormatted }}
                     </span>
-                    <small id="displayTime" class="text-slate-500 block mt-1 font-mono text-[11px]">08:00 - 11:00</small>
+                    <small id="displayTime" class="text-slate-500 block mt-1 font-mono text-[11px]">{{ $bookingTime }}</small>
                 </div>
             </div>
 
@@ -258,9 +259,9 @@
             </div>
 
             <!-- Tombol Konfirmasi Gradasi Tosca - Cyan - Biru -->
-            <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-tosca-500/25 transition-all flex items-center justify-center gap-2 mt-4">
+            <button type="submit" id="submitBookingBtn" class="w-full py-3.5 bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-tosca-500/25 transition-all flex items-center justify-center gap-2 mt-4">
                 <i class="fa-solid fa-circle-check text-base"></i>
-                <span>KONFIRMASI & PROSES PEMBAYARAN</span>
+                <span>KONFIRMASI &amp; PROSES PEMBAYARAN</span>
             </button>
 
         </form>
@@ -276,7 +277,8 @@
         </div>
         <h3 class="text-lg font-bold text-navy-950 mb-1">Pembayaran Berhasil Dikirim!</h3>
         <p class="text-xs text-slate-500 mb-4 leading-relaxed">
-            Pemesanan Anda telah dicatat dengan status <strong class="text-amber-600 font-bold">Menunggu ACC Admin</strong>.
+            Kode Transaksi: <strong id="successBookingCode" class="text-navy-950">#GOR-XXXX</strong><br>
+            Pemesanan Anda telah tersimpan di database dengan status <strong class="text-amber-600 font-bold">Menunggu ACC Admin</strong>.
             <span class="block mt-1.5 text-slate-500">Nota pembayaran resmi hanya diterbitkan &amp; dicetak oleh <strong>Admin Pengelola</strong> setelah pembayaran diverifikasi.</span>
         </p>
 
@@ -289,37 +291,13 @@
 
 @section('scripts')
 <script>
-    let lastBookingReceipt = null;
-
     document.addEventListener('DOMContentLoaded', () => {
         const currentMethod = document.getElementById('paymentMethodSelect').value;
         handlePaymentChange(currentMethod);
+
+        const qrisPrice = document.getElementById('qrisPriceDisplay');
+        if (qrisPrice) qrisPrice.innerText = "{{ $bookingPriceFormatted }}";
     });
-
-    let activeBooking = JSON.parse(localStorage.getItem('syafea_active_booking')) || {
-        date: "{{ date('d-m-Y') }}",
-        time: "08:00 - 11:00 (Paket 3 Jam)",
-        price: "Rp 50.000",
-        type: "Tamu (Regular)",
-        isMember: false
-    };
-
-    document.getElementById('displayPrice').innerText = activeBooking.price;
-    document.getElementById('displayDate').innerText = activeBooking.date;
-    document.getElementById('displayTime').innerText = activeBooking.time;
-    
-    const qrisPrice = document.getElementById('qrisPriceDisplay');
-    if (qrisPrice) qrisPrice.innerText = activeBooking.price;
-
-    document.getElementById('inputBookingDate').value = activeBooking.date;
-    document.getElementById('inputBookingTime').value = activeBooking.time;
-    document.getElementById('inputBookingPrice').value = activeBooking.price;
-    document.getElementById('inputUserType').value = activeBooking.type;
-
-    const memberName = localStorage.getItem('syafea_member');
-    if (memberName) {
-        document.getElementById('fullName').value = memberName;
-    }
 
     function handlePaymentChange(method) {
         const qrisBox = document.getElementById('qrisBox');
@@ -362,49 +340,20 @@
         alert("Nomor E-Wallet berhasil disalin: " + text);
     }
 
-    let uploadedProofDataUrl = null;
-    let uploadedProofName = '';
-
     function updateFileName(input) {
         const textElement = document.getElementById('fileNameText');
         const box = document.getElementById('proofUploadBox');
         if (input.files && input.files[0]) {
             const file = input.files[0];
-            uploadedProofName = file.name;
             textElement.innerHTML = `<span class="text-tosca-600 font-bold"><i class="fa-solid fa-file-check mr-1"></i> ${file.name}</span>`;
             if (box) {
                 box.classList.remove('border-rose-400', 'bg-rose-50/30');
                 box.classList.add('border-tosca-400', 'bg-tosca-50/20');
             }
-
-            // Kompres preview ringan agar aman disimpan di localStorage & bisa dilihat admin
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxW = 480;
-                    const scale = Math.min(1, maxW / img.width);
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    uploadedProofDataUrl = canvas.toDataURL('image/jpeg', 0.7);
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
         }
     }
 
-    function parseTimeRangeForm(str) {
-        if (!str) return null;
-        const m = str.match(/(\d{2})[:.](\d{2})\s*-\s*(\d{2})[:.](\d{2})/);
-        if (!m) return null;
-        return { start: parseInt(m[1], 10) * 60 + parseInt(m[2], 10), end: parseInt(m[3], 10) * 60 + parseInt(m[4], 10) };
-    }
-
-    function handleSubmitBooking(e) {
+    async function handleSubmitBooking(e) {
         e.preventDefault();
 
         const fileInput = document.getElementById('fileInput');
@@ -417,61 +366,59 @@
             alert('⚠️ Wajib mengunggah bukti pembayaran terlebih dahulu sebelum mengirim pesanan!');
             return;
         }
-        
-        let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
-        const targetRange = parseTimeRangeForm(activeBooking.time);
-        const alreadyBooked = history.some(item => {
-            if (!item.schedule || !item.schedule.includes(activeBooking.date)) return false;
-            if (item.status && item.status.includes('Ditolak')) return false;
-            const itemRange = parseTimeRangeForm(item.schedule);
-            if (targetRange && itemRange) {
-                return targetRange.start < itemRange.end && targetRange.end > itemRange.start;
+
+        const btn = document.getElementById('submitBookingBtn');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>MEMPROSES PESANAN...</span>`;
+
+        try {
+            const form = document.getElementById('orderForm');
+            const formData = new FormData(form);
+
+            const resp = await fetch("{{ route('booking.store') }}", {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
+                body: formData
+            });
+
+            const data = await resp.json().catch(() => ({}));
+
+            if (!resp.ok) {
+                let errMsg = data.message || 'Gagal menyimpan pesanan.';
+                if (data.errors) {
+                    const firstKey = Object.keys(data.errors)[0];
+                    if (firstKey && data.errors[firstKey][0]) {
+                        errMsg = data.errors[firstKey][0];
+                    }
+                }
+                alert('❌ ' + errMsg);
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                return;
             }
-            return item.schedule.includes(activeBooking.time);
-        });
 
-        if (alreadyBooked) {
-            alert('❌ Maaf, slot jadwal ini sudah dipesan oleh pengguna lain. Silakan pilih jadwal lain.');
-            window.location.href = "{{ route('booking.index') }}";
-            return;
-        }
+            const codeEl = document.getElementById('successBookingCode');
+            if (codeEl && data.booking) {
+                codeEl.innerText = data.booking.code;
+            }
 
-        const newId = "#GOR-" + Math.floor(1000 + Math.random() * 9000);
-        const todayStr = new Date().toLocaleDateString('id-ID');
-        const currentName = document.getElementById('fullName').value.trim() || "Penyewa";
-        const currentPhone = document.getElementById('phone').value.trim() || "-";
-        const currentMethod = document.getElementById('paymentMethodSelect').value;
-
-        const orderItem = {
-            id: newId,
-            date: todayStr,
-            name: currentName,
-            phone: currentPhone,
-            schedule: `${activeBooking.date} (${activeBooking.time})`,
-            type: activeBooking.type,
-            price: activeBooking.price,
-            method: currentMethod,
-            proof_name: uploadedProofName || fileInput.files[0].name,
-            proof_image: uploadedProofDataUrl || null,
-            status: "Pending Verifikasi", // SEMUA pesanan (Member maupun Tamu) wajib menunggu verifikasi / ACC admin terlebih dahulu
-            isMember: !!activeBooking.isMember,
-            verified_by: "-"
-        };
-
-        history.unshift(orderItem);
-        localStorage.setItem('syafea_history', JSON.stringify(history));
-
-        lastBookingReceipt = orderItem;
-
-        const successModal = document.getElementById('successModal');
-        if (successModal) {
-            successModal.classList.remove('hidden');
-            successModal.classList.add('flex');
+            const successModal = document.getElementById('successModal');
+            if (successModal) {
+                successModal.classList.remove('hidden');
+                successModal.classList.add('flex');
+            }
+        } catch (err) {
+            alert('❌ Terjadi gangguan koneksi ke server. Silakan coba lagi.');
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
         }
     }
 
     function finishBooking() {
-        localStorage.removeItem('syafea_active_booking');
         window.location.href = "{{ route('booking.index') }}";
     }
 </script>

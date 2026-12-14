@@ -279,11 +279,13 @@
     </div><!-- end #adminContent -->
 
     <script>
-        const ADMIN_CREDENTIALS = { username: 'admin_syafea', password: 'admin123', name: 'Ariel Arendra' };
+        const IS_ADMIN_LOGGED_IN = @json($isAdminLoggedIn);
+        let activeAdminName = @json($adminStaffName);
+        let adminOrders = @json($initialOrders);
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         document.addEventListener('DOMContentLoaded', () => {
-            const isLoggedIn = sessionStorage.getItem('admin_logged_in') === 'true';
-            if (isLoggedIn) {
+            if (IS_ADMIN_LOGGED_IN) {
                 showAdminContent();
             } else {
                 document.getElementById('adminContent').style.display = 'none';
@@ -291,16 +293,30 @@
             }
         });
 
-        function handleAdminLogin(e) {
-            e.preventDefault();
-            const staffName = document.getElementById('adminStaffName').value.trim() || 'Ariel Arendra';
-            const user = document.getElementById('adminUser').value.trim();
-            const pass = document.getElementById('adminPass').value;
+        async function postAdminJson(url, payload) {
+            const resp = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': CSRF_TOKEN
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await resp.json().catch(() => ({}));
+            return { ok: resp.ok, status: resp.status, data };
+        }
 
-            if (user === ADMIN_CREDENTIALS.username && pass === ADMIN_CREDENTIALS.password) {
-                sessionStorage.setItem('admin_logged_in', 'true');
-                sessionStorage.setItem('admin_staff_name', staffName);
-                showAdminContent();
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const staff_name = document.getElementById('adminStaffName').value.trim();
+            const username = document.getElementById('adminUser').value.trim();
+            const password = document.getElementById('adminPass').value;
+
+            const res = await postAdminJson("{{ route('auth.admin.login') }}", { staff_name, username, password });
+
+            if (res.ok) {
+                window.location.reload();
             } else {
                 let errEl = document.getElementById('loginError');
                 if (!errEl) {
@@ -309,14 +325,14 @@
                     errEl.className = 'p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold mt-2';
                     document.querySelector('#adminLoginModal form').appendChild(errEl);
                 }
-                errEl.textContent = '❌ Username atau password salah!';
+                errEl.textContent = '❌ ' + (res.data.message || 'Username atau password salah!');
                 document.getElementById('adminPass').value = '';
                 document.getElementById('adminPass').focus();
             }
         }
 
         function getActiveAdminName() {
-            return sessionStorage.getItem('admin_staff_name') || 'Ariel Arendra';
+            return activeAdminName || 'Ariel Arendra';
         }
 
         function updateAdminNameUI() {
@@ -328,7 +344,7 @@
             document.getElementById('adminLoginModal').style.display = 'none';
             document.getElementById('adminContent').style.display = 'flex';
             updateAdminNameUI();
-            loadAdminOrders();
+            renderAdminOrders();
         }
 
         let pendingAdminRedirectUrl = null;
@@ -362,112 +378,55 @@
             }
         }
 
-        function handleConfirmAdminLogout(e) {
+        async function handleConfirmAdminLogout(e) {
             e.preventDefault();
-            const pass = document.getElementById('inputAdminLogoutPass').value;
+            const password = document.getElementById('inputAdminLogoutPass').value;
             const errEl = document.getElementById('errorAdminLogoutMsg');
+            const targetUrl = pendingAdminRedirectUrl;
 
-            if (pass === ADMIN_CREDENTIALS.password) {
-                const staffName = getActiveAdminName();
-                const targetUrl = pendingAdminRedirectUrl;
+            const res = await postAdminJson("{{ route('auth.admin.logout') }}", { password, redirect_to: targetUrl });
+
+            if (res.ok) {
+                const staffName = res.data.staff_name || getActiveAdminName();
                 pendingAdminRedirectUrl = null;
-
-                sessionStorage.removeItem('admin_logged_in');
-                sessionStorage.removeItem('admin_staff_name');
                 closeAdminLogoutModal();
                 alert(`✅ Petugas ${staffName} berhasil keluar dan menutup sesi dinas dengan aman.`);
 
                 if (targetUrl) {
                     window.location.href = targetUrl;
-                    return;
+                } else {
+                    window.location.reload();
                 }
-
-                document.getElementById('adminContent').style.display = 'none';
-                document.getElementById('adminUser').value = '';
-                document.getElementById('adminPass').value = '';
-                const staffInput = document.getElementById('adminStaffName');
-                if (staffInput) staffInput.value = '';
-                const errLoginEl = document.getElementById('loginError');
-                if (errLoginEl) errLoginEl.remove();
-                document.getElementById('adminLoginModal').style.display = 'flex';
             } else {
-                if (errEl) errEl.classList.remove('hidden');
+                if (errEl) {
+                    errEl.textContent = '❌ ' + (res.data.message || 'Password admin salah!');
+                    errEl.classList.remove('hidden');
+                }
                 document.getElementById('inputAdminLogoutPass').value = '';
                 document.getElementById('inputAdminLogoutPass').focus();
             }
         }
 
-        function loadAdminOrders() {
+        function renderAdminOrders() {
             const tbody = document.getElementById('adminTableBody');
-            let history = JSON.parse(localStorage.getItem('syafea_history'));
-
-            // Inisialisasi data sampel awal jika penyimpanan masih kosong
-            if (!history || history.length === 0) {
-                history = [
-                    {
-                        id: "#GOR-8821",
-                        date: "{{ date('d-m-Y') }}",
-                        name: "Budi Santoso",
-                        schedule: "{{ date('d-m-Y') }} (08:00 - 11:00)",
-                        type: "Member Syafea (Budi Santoso)",
-                        price: "Rp 40.000",
-                        method: "QRIS",
-                        status: "Pending Verifikasi", // Default awal wajib menunggu ACC admin
-                        isMember: true,
-                        verified_by: null
-                    },
-                    {
-                        id: "#GOR-5432",
-                        date: "{{ date('d-m-Y') }}",
-                        name: "Ahmad Dani",
-                        schedule: "{{ date('d-m-Y') }} (14:00 - 17:00)",
-                        type: "Tamu (Regular)",
-                        price: "Rp 50.000",
-                        method: "TRANSFER BANK BCA",
-                        status: "Pending Verifikasi",
-                        isMember: false,
-                        verified_by: null
-                    }
-                ];
-                localStorage.setItem('syafea_history', JSON.stringify(history));
-            }
-
             tbody.innerHTML = "";
 
             let pendingCount = 0;
             let memberPendingCount = 0;
             let verifiedCount = 0;
 
-            // Prioritas Urutan Tampil:
-            // 1. Member yang berstatus Pending Verifikasi (Prioritas Utama Paling Atas)
-            // 2. Tamu yang berstatus Pending Verifikasi
-            // 3. Member yang sudah Terverifikasi / Di-ACC
-            // 4. Tamu yang sudah Terverifikasi / Di-ACC
-            // 5. Pesanan Ditolak / Lainnya
-            const getPriorityRank = (item) => {
-                const isMember = !!(item.isMember || (item.type && item.type.toLowerCase().includes('member')));
-                const isPending = !!(item.status && item.status.toLowerCase().includes('pending'));
-                const isVerified = !!(item.status && item.status.includes('Terverifikasi'));
+            if (!adminOrders || adminOrders.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 italic">
+                            Belum ada data pemesanan lapangan tercatat di database.
+                        </td>
+                    </tr>
+                `;
+            }
 
-                if (isMember && isPending) return 1; // Prioritas Tertinggi: Member Menunggu ACC (Paling Atas)
-                if (isPending) return 2;              // Tamu Menunggu ACC
-                if (isMember && isVerified) return 3; // Member Selesai di-ACC
-                if (isVerified) return 4;             // Tamu Selesai di-ACC
-                return 5;                             // Ditolak / Lainnya
-            };
-
-            const sortedItems = history.map((item, originalIndex) => ({ item, originalIndex }))
-                .sort((a, b) => {
-                    const rankA = getPriorityRank(a.item);
-                    const rankB = getPriorityRank(b.item);
-                    if (rankA !== rankB) {
-                        return rankA - rankB; // Rank terkecil (1) muncul paling atas
-                    }
-                    return a.originalIndex - b.originalIndex;
-                });
-
-            sortedItems.forEach(({ item, originalIndex }) => {
-                const isMember = !!(item.isMember || (item.type && item.type.toLowerCase().includes('member')));
+            adminOrders.forEach((item) => {
+                const isMember = !!item.is_member;
                 const isPending = !!(item.status && item.status.toLowerCase().includes('pending'));
                 const isVerified = !!(item.status && item.status.includes('Terverifikasi'));
                 const isRejected = !!(item.status && item.status.includes('Ditolak'));
@@ -478,7 +437,6 @@
                     if (isMember) memberPendingCount++;
                 }
 
-                // Row styling: Highlight khusus jika Member Pending
                 let rowClass = 'hover:bg-slate-50 transition-colors';
                 if (isMember && isPending) {
                     rowClass = 'bg-amber-50/40 hover:bg-amber-50/70 border-l-4 border-l-amber-500 transition-colors';
@@ -486,7 +444,6 @@
                     rowClass = 'bg-slate-50/30 hover:bg-slate-50 border-l-4 border-l-cyan-500 transition-colors';
                 }
 
-                // Badge status
                 let statusBadgeHtml = '';
                 if (isVerified) {
                     statusBadgeHtml = `
@@ -510,15 +467,14 @@
                     `;
                 }
 
-                // Tombol aksi ACC / Verifikasi
                 let actionButtonsHtml = '';
                 if (isPending) {
                     actionButtonsHtml = `
                         <div class="inline-flex rounded-xl shadow-xs overflow-hidden border border-slate-200" role="group">
-                            <button type="button" onclick="verifyOrder(${originalIndex}, 'Terverifikasi')" class="px-3 py-1.5 bg-gradient-to-r from-tosca-600 to-cyan-600 hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm" title="ACC & Verifikasi Pembayaran">
+                            <button type="button" onclick="verifyOrder(${item.id}, 'Terverifikasi')" class="px-3 py-1.5 bg-gradient-to-r from-tosca-600 to-cyan-600 hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm" title="ACC & Verifikasi Pembayaran">
                                 <i class="fa-solid fa-circle-check"></i> ACC / Terima
                             </button>
-                            <button type="button" onclick="verifyOrder(${originalIndex}, 'Ditolak')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border-l border-slate-200 font-bold text-xs flex items-center gap-1 transition-colors" title="Tolak Pesanan">
+                            <button type="button" onclick="verifyOrder(${item.id}, 'Ditolak')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border-l border-slate-200 font-bold text-xs flex items-center gap-1 transition-colors" title="Tolak Pesanan">
                                 <i class="fa-solid fa-xmark"></i> Tolak
                             </button>
                         </div>
@@ -529,7 +485,7 @@
                             <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">
                                 <i class="fa-solid fa-check-double mr-1 text-emerald-600"></i> Ter-ACC
                             </span>
-                            <button type="button" onclick="verifyOrder(${originalIndex}, 'Ditolak')" class="text-[10px] text-slate-400 hover:text-rose-600 underline font-semibold" title="Batalkan ACC">Batal</button>
+                            <button type="button" onclick="verifyOrder(${item.id}, 'Ditolak')" class="text-[10px] text-slate-400 hover:text-rose-600 underline font-semibold" title="Batalkan ACC">Batal</button>
                         </div>
                     `;
                 } else {
@@ -540,7 +496,6 @@
                     `;
                 }
 
-                // Tombol cetak nota: HANYA aktif jika pesanan sudah Terverifikasi / ACC oleh Admin
                 let printButtonHtml = '';
                 if (isRejected) {
                     printButtonHtml = `
@@ -558,7 +513,7 @@
                     `;
                 } else {
                     printButtonHtml = `
-                        <button type="button" onclick="printAdminReceipt(${originalIndex})" class="px-3 py-1.5 bg-gradient-to-r from-slate-100 to-cyan-50 hover:from-cyan-100 hover:to-blue-100 text-slate-800 hover:text-navy-950 font-bold text-xs rounded-xl border border-slate-300 hover:border-cyan-300 flex items-center gap-1.5 transition-all shadow-xs" title="Cetak Nota Transaksi Resmi">
+                        <button type="button" onclick="printAdminReceipt(${item.id})" class="px-3 py-1.5 bg-gradient-to-r from-slate-100 to-cyan-50 hover:from-cyan-100 hover:to-blue-100 text-slate-800 hover:text-navy-950 font-bold text-xs rounded-xl border border-slate-300 hover:border-cyan-300 flex items-center gap-1.5 transition-all shadow-xs" title="Cetak Nota Transaksi Resmi">
                             <i class="fa-solid fa-print text-cyan-600"></i>
                             <span>Cetak Nota</span>
                         </button>
@@ -569,7 +524,7 @@
                     <tr class="${rowClass}">
                         <td class="py-3.5 px-4">
                             <div class="flex items-center gap-1.5 mb-1">
-                                <span class="font-bold text-navy-950">${item.id}</span>
+                                <span class="font-bold text-navy-950">${item.code || item.id}</span>
                                 ${isMember ? `
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shadow-xs uppercase tracking-wider">
                                         <i class="fa-solid fa-crown text-[9px]"></i> Prioritas Member
@@ -589,7 +544,7 @@
                         </td>
                         <td class="py-3.5 px-4 font-bold text-navy-950">${item.price}</td>
                         <td class="py-3.5 px-4">
-                            <button type="button" class="px-2.5 py-1 text-xs font-semibold text-tosca-700 bg-tosca-50 border border-tosca-200 rounded-lg hover:bg-tosca-100 flex items-center gap-1" onclick="openProofModal(${originalIndex})">
+                            <button type="button" class="px-2.5 py-1 text-xs font-semibold text-tosca-700 bg-tosca-50 border border-tosca-200 rounded-lg hover:bg-tosca-100 flex items-center gap-1" onclick="openProofModal(${item.id})">
                                 <i class="fa-solid fa-image"></i> <span>Lihat Bukti</span>
                             </button>
                         </td>
@@ -606,7 +561,7 @@
                 `;
             });
 
-            document.getElementById('statTotalOrders').innerText = history.length;
+            document.getElementById('statTotalOrders').innerText = adminOrders.length;
             document.getElementById('statPendingOrders').innerText = pendingCount;
             const subtextEl = document.getElementById('statMemberPendingSubtext');
             if (subtextEl) {
@@ -615,32 +570,35 @@
             document.getElementById('statVerifiedOrders').innerText = verifiedCount;
         }
 
-        function verifyOrder(index, newStatus) {
-            let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
-            if (history[index]) {
-                const adminName = getActiveAdminName();
-                history[index].status = newStatus === 'Terverifikasi' ? 'Aktif / Terverifikasi' : 'Ditolak Admin';
-                history[index].verified_by = newStatus === 'Terverifikasi' ? adminName : `${adminName} (Ditolak)`;
-                history[index].verified_at = new Date().toLocaleString('id-ID');
-                localStorage.setItem('syafea_history', JSON.stringify(history));
-                loadAdminOrders();
-                alert(`Status pesanan berhasil diperbarui: ${newStatus}\nPenanggung Jawab: ${adminName}`);
+        async function verifyOrder(bookingId, newStatus) {
+            const url = `{{ url('/admin/verify') }}/${bookingId}`;
+            const res = await postAdminJson(url, { status: newStatus });
+
+            if (!res.ok) {
+                alert('❌ ' + (res.data.message || 'Gagal memperbarui status pesanan.'));
+                if (res.status === 401) window.location.reload();
+                return;
             }
+
+            if (res.data.orders) {
+                adminOrders = res.data.orders;
+            }
+            renderAdminOrders();
+            alert(res.data.message || `Status pesanan berhasil diperbarui: ${newStatus}`);
         }
 
-        function openProofModal(index) {
-            let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
-            const item = history[index];
+        function openProofModal(bookingId) {
+            const item = adminOrders.find(o => o.id === bookingId);
             if (!item) return;
 
-            document.getElementById('proofModalMeta').innerText = `${item.id} • ${item.name || item.type}`;
+            document.getElementById('proofModalMeta').innerText = `${item.code || item.id} • ${item.name || item.type}`;
             document.getElementById('proofMethod').innerText = (item.method || 'QRIS').toUpperCase();
             document.getElementById('proofPhone').innerText = item.phone || '-';
             document.getElementById('proofFileName').innerText = item.proof_name || 'Lampiran Transaksi';
 
             const wrapper = document.getElementById('proofImageWrapper');
-            if (item.proof_image) {
-                wrapper.innerHTML = `<img src="${item.proof_image}" alt="Bukti Pembayaran" class="mx-auto rounded-xl max-h-60 object-contain shadow-xs">`;
+            if (item.proof_url) {
+                wrapper.innerHTML = `<img src="${item.proof_url}" alt="Bukti Pembayaran" class="mx-auto rounded-xl max-h-60 object-contain shadow-xs">`;
             } else {
                 wrapper.innerHTML = `
                     <div class="py-6 text-slate-400 space-y-1.5">
@@ -664,15 +622,11 @@
             }
         }
 
-        // Fitur 3.3 Cetak Nota Pembayaran (Sisi Admin)
-        function printAdminReceipt(index) {
-            let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
-            const item = history[index];
+        // Fitur 3.3 Cetak Nota Pembayaran Resmi (Server-Rendered Khusus Admin)
+        function printAdminReceipt(bookingId) {
+            const item = adminOrders.find(o => o.id === bookingId);
             if (!item) return;
 
-            const adminName = getActiveAdminName();
-
-            // Validasi: Jika status ditolak atau belum di-ACC, tidak dapat mencetak nota
             if (item.status && item.status.includes('Ditolak')) {
                 alert('❌ Pesanan ini telah DITOLAK oleh admin. Nota transaksi tidak dapat diterbitkan atau dicetak!');
                 return;
@@ -682,73 +636,7 @@
                 return;
             }
 
-            const printWindow = window.open('', '', 'width=650,height=750');
-            printWindow.document.write(`
-                <html>
-                <head>
-                    <title>Nota Transaksi - ${item.id} - Mini GOR Syafea</title>
-                    <style>
-                        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 30px; color: #0f172a; max-width: 520px; margin: auto; }
-                        .header { text-align: center; border-bottom: 2px dashed #0d9488; padding-bottom: 16px; margin-bottom: 20px; }
-                        .brand { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; color: #0a1128; margin: 0; }
-                        .desc { font-size: 11px; color: #64748b; margin-top: 4px; line-height: 1.4; }
-                        .badge { display: inline-block; padding: 4px 12px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; border-radius: 999px; font-size: 10px; font-weight: bold; margin-top: 10px; letter-spacing: 1px; }
-                        .details { margin: 18px 0; }
-                        .row { display: flex; justify-content: space-between; font-size: 13px; margin: 8px 0; }
-                        .label { color: #64748b; font-weight: 500; }
-                        .value { font-weight: bold; color: #0f172a; text-align: right; }
-                        .total-box { border-top: 2px dashed #0d9488; border-bottom: 2px dashed #0d9488; padding: 14px 0; margin-top: 18px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 900; color: #0d9488; }
-                        .footer { text-align: center; margin-top: 28px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
-                        .sign { margin-top: 24px; text-align: right; font-size: 12px; }
-                        .sign-name { font-weight: bold; text-decoration: underline; margin-top: 45px; }
-                        @media print {
-                            body { padding: 10px; }
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <h1 class="brand">MINI GOR SYAFEA</h1>
-                        <p class="desc">Sistem Informasi Pencatatan Penyewaan Lapangan<br>Panel Administrasi & Pengelola Lapangan</p>
-                        <span class="badge">NOTA RESMI TRANSAKSI (SALINAN ADMIN)</span>
-                    </div>
-                    
-                    <div class="details">
-                        <div class="row"><span class="label">No. Transaksi</span><span class="value">${item.id}</span></div>
-                        <div class="row"><span class="label">Tanggal Booking</span><span class="value">${item.date}</span></div>
-                        <div class="row"><span class="label">Nama Penyewa</span><span class="value">${item.name || item.type}</span></div>
-                        <div class="row"><span class="label">Kategori Akun</span><span class="value">${item.type}</span></div>
-                        <div class="row"><span class="label">Jadwal Sewa</span><span class="value">${item.schedule}</span></div>
-                        <div class="row"><span class="label">Metode Pembayaran</span><span class="value">${(item.method || 'QRIS').toUpperCase()}</span></div>
-                        <div class="row"><span class="label">Status Verifikasi</span><span class="value" style="color:#0f766e;">${item.status}</span></div>
-                        <div class="row"><span class="label">Admin Verifikator</span><span class="value" style="color:#2563eb;">${item.verified_by || adminName}</span></div>
-                        <div class="row"><span class="label">Admin Pencetak</span><span class="value">${adminName} (Admin Pengelola)</span></div>
-                    </div>
-
-                    <div class="total-box">
-                        <span>TOTAL PEMBAYARAN</span>
-                        <span>${item.price}</span>
-                    </div>
-
-                    <div class="sign">
-                        <div>Admin yang Bertanggung Jawab,</div>
-                        <div class="sign-name">${item.verified_by || adminName}</div>
-                        <div style="font-size: 10px; color: #94a3b8;">Admin Pengelola Mini GOR Syafea</div>
-                    </div>
-
-                    <div class="footer">
-                        <p>Dokumen ini adalah bukti transaksi resmi sah yang dicetak dari Sistem Mini GOR Syafea.</p>
-                        <p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
-                    </div>
-                    <script>
-                        window.onload = function() {
-                            window.print();
-                        };
-                    <\/script>
-                </body>
-                </html>
-            `);
-            printWindow.document.close();
+            window.open(item.receipt_url, '_blank', 'width=650,height=780');
         }
     </script>
 </body>
