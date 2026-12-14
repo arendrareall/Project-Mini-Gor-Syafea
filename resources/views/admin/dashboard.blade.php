@@ -200,15 +200,15 @@
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div>
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <h1 class="text-xl font-bold text-navy-950 flex items-center gap-2">
-                                <i class="fa-solid fa-clipboard-list text-tosca-600"></i> Kelola Penyewaan & Verifikasi Pembayaran
+                        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                            <h1 class="text-lg sm:text-xl font-bold text-navy-950 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-list text-tosca-600"></i> Kelola Penyewaan &amp; Verifikasi
                             </h1>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-50 text-amber-800 border border-amber-300">
-                                <i class="fa-solid fa-crown text-amber-500"></i> Prioritas: Booking Member Tampil Paling Atas
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
+                                <i class="fa-solid fa-crown text-amber-500"></i> Prioritas Member
                             </span>
                         </div>
-                        <p class="text-xs text-slate-500">Seluruh booking wajib di-ACC oleh admin. Pesanan Member otomatis diposisikan paling atas untuk diprioritaskan.</p>
+                        <p class="text-xs text-slate-500">Semua booking wajib di-ACC admin; pesanan Member otomatis tampil di urutan teratas.</p>
                     </div>
                     <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 w-fit">
                         <i class="fa-regular fa-calendar text-tosca-600 text-xs"></i>

@@ -282,15 +282,11 @@
 
                 <!-- TABEL REKAP TRANSAKSI PENYEWAAN -->
                 <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h3 class="text-sm sm:text-base font-bold text-navy-950">Daftar Rekap Transaksi Penyewaan</h3>
-                            <p class="text-xs text-slate-500">Rincian data penyewaan lapangan dari seluruh pelanggan</p>
+                            <p class="text-xs text-slate-500">Rincian data penyewaan lapangan sesuai periode filter aktif</p>
                         </div>
-                        <button type="button" onclick="exportToExcel()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs rounded-xl flex items-center gap-2 transition-all shadow-xs w-fit">
-                            <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i>
-                            <span>Download Spreadsheet (.xlsx)</span>
-                        </button>
                     </div>
 
                     <div class="overflow-x-auto rounded-2xl border border-slate-200">

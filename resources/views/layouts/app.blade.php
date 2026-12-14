@@ -436,24 +436,16 @@
     </div>
 
     <!-- Footer Gradasi Navy -->
-    <footer class="bg-gradient-to-r from-navy-950 via-slate-900 to-navy-900 text-slate-400 py-8 border-t border-slate-800 mt-14">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-tosca-500 to-cyan-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-tosca-500/20">
+    <footer class="bg-gradient-to-r from-navy-950 via-slate-900 to-navy-900 text-slate-400 py-6 border-t border-slate-800 mt-12">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-tosca-500 to-cyan-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
                     <i class="fa-solid fa-volleyball"></i>
                 </div>
                 <div>
-                    <span class="text-white font-extrabold text-sm tracking-tight block leading-none">Mini GOR Syafea</span>
-                    <span class="text-[11px] text-tosca-400 font-medium">Badminton & Voli • Buka 08.00 - 22.00 WIB</span>
+                    <span class="text-white font-bold text-sm tracking-tight block leading-none">Mini GOR Syafea</span>
+                    <span class="text-[10px] text-slate-400">Sistem Pencatatan Penyewaan Lapangan</span>
                 </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-400">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">
-                    <i class="fa-solid fa-shield-halved text-tosca-400"></i> Verifikasi Admin Resmi
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">
-                    <i class="fa-solid fa-receipt text-cyan-400"></i> Nota Digital
-                </span>
             </div>
             <p class="text-xs text-slate-400">&copy; {{ date('Y') }} Mini GOR Syafea • Kelompok 404 Founders.</p>
         </div>
