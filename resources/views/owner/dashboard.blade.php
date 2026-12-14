@@ -126,12 +126,12 @@
                     <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-tosca-500/20 to-cyan-500/10 text-tosca-300 border border-tosca-500/30">
                         <i class="fa-solid fa-chart-pie text-sm text-tosca-400"></i> Rekap Penyewaan & Omzet
                     </a>
-                    <a href="{{ route('booking.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+                    <button type="button" onclick="openOwnerLogoutModal('{{ route('booking.index') }}')" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
                         <i class="fa-solid fa-house text-sm text-slate-500"></i> Halaman Utama
-                    </a>
-                    <a href="{{ route('admin.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+                    </button>
+                    <button type="button" onclick="openOwnerLogoutModal('{{ route('admin.index') }}')" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
                         <i class="fa-solid fa-user-gear text-sm text-slate-500"></i> Panel Pengelola
-                    </a>
+                    </button>
                 </nav>
             </div>
 
@@ -367,11 +367,14 @@
             initOwnerData();
         }
 
+        let pendingOwnerRedirectUrl = null;
+
         function logoutOwner() {
-            openOwnerLogoutModal();
+            openOwnerLogoutModal(null);
         }
 
-        function openOwnerLogoutModal() {
+        function openOwnerLogoutModal(redirectUrl = null) {
+            pendingOwnerRedirectUrl = redirectUrl;
             const modal = document.getElementById('ownerLogoutModal');
             const passInput = document.getElementById('inputOwnerLogoutPass');
             const errEl = document.getElementById('errorOwnerLogoutMsg');
@@ -385,6 +388,7 @@
         }
 
         function closeOwnerLogoutModal() {
+            pendingOwnerRedirectUrl = null;
             const modal = document.getElementById('ownerLogoutModal');
             if (modal) {
                 modal.classList.remove('flex');
@@ -398,15 +402,24 @@
             const errEl = document.getElementById('errorOwnerLogoutMsg');
 
             if (pass === OWNER_CREDENTIALS.password) {
+                const targetUrl = pendingOwnerRedirectUrl;
+                pendingOwnerRedirectUrl = null;
+
                 sessionStorage.removeItem('owner_logged_in');
                 closeOwnerLogoutModal();
+                alert('✅ Portal Pemilik GOR berhasil dikunci dan dilogout dengan aman.');
+
+                if (targetUrl) {
+                    window.location.href = targetUrl;
+                    return;
+                }
+
                 document.getElementById('ownerContent').style.display = 'none';
                 document.getElementById('ownerUser').value = '';
                 document.getElementById('ownerPass').value = '';
                 const errLoginEl = document.getElementById('ownerLoginError');
                 if (errLoginEl) errLoginEl.remove();
                 document.getElementById('ownerLoginModal').style.display = 'flex';
-                alert('✅ Portal Pemilik GOR berhasil dikunci dan dilogout dengan aman.');
             } else {
                 if (errEl) errEl.classList.remove('hidden');
                 document.getElementById('inputOwnerLogoutPass').value = '';
