@@ -371,18 +371,24 @@
         standardSlots.forEach((time) => {
             let isBooked = isScheduleBooked(dateInput, time);
 
-            let isPaket3Jam = time.includes("Paket 3 Jam");
-            let priceHtml;
-
-            if (isPaket3Jam) {
-                priceHtml = isMember 
-                    ? `<span class="line-through text-slate-400 text-[11px] mr-1">Rp 50.000</span> <span class="text-tosca-600 font-bold">Rp 40.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
-                    : `<span class="font-bold text-navy-950">Rp 50.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
-            } else {
-                priceHtml = isMember 
-                    ? `<span class="line-through text-slate-400 text-[11px] mr-1">Rp 20.000</span> <span class="text-tosca-600 font-bold">Rp 15.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
-                    : `<span class="font-bold text-navy-950">Rp 20.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
+            const parsedRange = parseSlotTimeRange(time);
+            const durHours = Math.max(1, Math.round((parsedRange[1] - parsedRange[0]) / 60));
+            let umumPrice = 20000;
+            let memberPrice = 15000;
+            if (durHours > 3) {
+                umumPrice = 50000 + (durHours - 3) * 20000;
+                memberPrice = 40000 + (durHours - 3) * 15000;
+            } else if (durHours === 3 || time.includes("Paket 3 Jam")) {
+                umumPrice = 50000;
+                memberPrice = 40000;
+            } else if (durHours === 2 || time.includes("2 Jam")) {
+                umumPrice = 35000;
+                memberPrice = 28000;
             }
+            const formatRp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+            const priceHtml = isMember
+                ? `<span class="line-through text-slate-400 text-[11px] mr-1">${formatRp(umumPrice)}</span> <span class="text-tosca-600 font-bold">${formatRp(memberPrice)}</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
+                : `<span class="font-bold text-navy-950">${formatRp(umumPrice)}</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
 
             let statusHtml, actionHtml;
 

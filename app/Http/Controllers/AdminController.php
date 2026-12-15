@@ -96,7 +96,15 @@ class AdminController extends Controller
         ]);
 
         $dateYmd = Carbon::parse($validated['booking_date'])->format('Y-m-d');
-        [$startMinutes, $endMinutes] = Booking::parseTimeRange($validated['booking_time']);
+        $parsedRange = Booking::parseStrictTimeRange($validated['booking_time']);
+
+        if ($parsedRange === null) {
+            return response()->json([
+                'message' => 'Format jam main tidak valid. Gunakan format rentang HH:MM - HH:MM (contoh: 08:00 - 11:00 (Paket 3 Jam)).',
+            ], 422);
+        }
+
+        [$startMinutes, $endMinutes] = $parsedRange;
 
         if ($startMinutes < 480 || $endMinutes > 1320 || $endMinutes <= $startMinutes) {
             return response()->json(['message' => 'Jam main harus berada dalam jam operasional 08.00 – 22.00 WIB.'], 422);

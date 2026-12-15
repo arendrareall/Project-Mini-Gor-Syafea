@@ -185,7 +185,9 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Slot / Jam Main</label>
-                        <input type="text" id="editBookingTime" required placeholder="08:00 - 11:00 (Paket 3 Jam)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                        <input type="text" id="editBookingTime" list="editBookingTimeOptions" required placeholder="08:00 - 11:00 (Paket 3 Jam)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                        <datalist id="editBookingTimeOptions"></datalist>
+                        <p class="text-[10px] text-slate-400 mt-1">Pilih dari daftar slot atau ketik rentang jam valid (08:00 - 22:00).</p>
                     </div>
                 </div>
                 <div class="flex gap-2 pt-2">
@@ -382,7 +384,7 @@
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Durasi (Jam)</label>
-                        <input type="number" id="scheduleDuration" min="1" max="5" value="2" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                        <input type="number" id="scheduleDuration" min="1" max="6" value="2" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
                     </div>
                     <div class="sm:col-span-3 flex items-end gap-2">
                         <button type="submit" id="scheduleSubmitBtn" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-tosca-600 hover:bg-tosca-700 text-white">+ Tambah Slot</button>
@@ -650,14 +652,14 @@
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">
                             <span class="dot-indicator online"></span> Sudah Di-ACC
                         </span>
-                        ${item.verified_by ? `<span class="block text-[10px] text-slate-400 mt-0.5">Admin: ${item.verified_by}</span>` : ''}
+                        ${item.verified_by ? `<span class="block text-[10px] text-slate-400 mt-0.5">Admin: ${escHtml(item.verified_by)}</span>` : ''}
                     `;
                 } else if (isRejected) {
                     statusBadgeHtml = `
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             <span class="dot-indicator offline"></span> Ditolak
                         </span>
-                        ${item.verified_by ? `<span class="block text-[10px] text-rose-400 mt-0.5">${item.verified_by}</span>` : ''}
+                        ${item.verified_by ? `<span class="block text-[10px] text-rose-400 mt-0.5">${escHtml(item.verified_by)}</span>` : ''}
                     `;
                 } else {
                     statusBadgeHtml = `
@@ -724,7 +726,7 @@
                     <tr class="${rowClass}">
                         <td class="py-3.5 px-4">
                             <div class="flex items-center gap-1.5 mb-1">
-                                <span class="font-bold text-navy-950">${item.code || item.id}</span>
+                                <span class="font-bold text-navy-950">${escHtml(item.code || item.id)}</span>
                                 ${isMember ? `
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shadow-xs uppercase tracking-wider">
                                         <i class="fa-solid fa-crown text-[9px]"></i> Prioritas Member
@@ -735,12 +737,12 @@
                             </div>
                             <span class="text-xs font-bold ${isMember ? 'text-amber-900' : 'text-slate-800'} flex items-center gap-1">
                                 <i class="${isMember ? 'fa-solid fa-user-check text-amber-500' : 'fa-regular fa-user text-slate-400'}"></i>
-                                ${item.name || item.type}
+                                ${escHtml(item.name || item.type)}
                             </span>
                         </td>
                         <td class="py-3.5 px-4">
-                            <span class="block text-slate-800 font-medium">${item.schedule}</span>
-                            <span class="text-[10px] text-slate-400">Tgl Booking: ${item.date}</span>
+                            <span class="block text-slate-800 font-medium">${escHtml(item.schedule)}</span>
+                            <span class="text-[10px] text-slate-400">Tgl Booking: ${escHtml(item.date)}</span>
                         </td>
                         <td class="py-3.5 px-4 font-bold text-navy-950">${item.price}</td>
                         <td class="py-3.5 px-4">
@@ -868,9 +870,17 @@
         }
 
         // === KELOLA DATA PEMESANAN (FITUR 2.5, 2.6) ===
+        function populateBookingTimeOptions() {
+            const dl = document.getElementById('editBookingTimeOptions');
+            if (!dl) return;
+            const slots = (adminSchedules || []).map(s => s.slot_label).filter(Boolean);
+            dl.innerHTML = slots.map(lbl => `<option value="${escHtml(lbl)}"></option>`).join('');
+        }
+
         function openEditBookingModal(bookingId) {
             const item = adminOrders.find(o => o.id === bookingId);
             if (!item) return;
+            populateBookingTimeOptions();
             document.getElementById('editBookingId').value = item.id;
             document.getElementById('editBookingName').value = item.name || '';
             document.getElementById('editBookingPhone').value = item.phone || '';
@@ -906,7 +916,14 @@
         }
 
         async function deleteBooking(bookingId) {
-            if (!confirm('Hapus permanen data penyewaan ini?')) return;
+            const confirmed = await showSyafeaConfirm({
+                type: 'warning',
+                title: 'Hapus Data Penyewaan?',
+                message: 'Data penyewaan yang dihapus tidak dapat dikembalikan dan slot jadwal akan dibuka kembali.',
+                okText: 'Ya, Hapus',
+                cancelText: 'Batal'
+            });
+            if (!confirmed) return;
             const res = await apiAdminRequest(`{{ url('/admin/bookings') }}/${bookingId}`, 'DELETE');
             if (!res.ok) {
                 showSyafeaAlert({ type: 'error', title: 'Gagal Menghapus', message: res.data.message || 'Terjadi kesalahan.' });
@@ -954,6 +971,11 @@
             document.getElementById('scheduleDuration').value = s.duration_hours;
             document.getElementById('scheduleSubmitBtn').innerText = 'Simpan Perubahan';
             document.getElementById('scheduleCancelBtn').classList.remove('hidden');
+            const courtInput = document.getElementById('scheduleCourtName');
+            if (courtInput) {
+                courtInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                courtInput.focus();
+            }
         }
 
         function resetScheduleForm() {
@@ -1002,7 +1024,14 @@
         }
 
         async function deleteSchedule(id) {
-            if (!confirm('Hapus slot jadwal lapangan ini?')) return;
+            const confirmed = await showSyafeaConfirm({
+                type: 'warning',
+                title: 'Hapus Slot Jadwal?',
+                message: 'Slot jadwal yang dihapus akan hilang dari daftar jadwal beranda.',
+                okText: 'Ya, Hapus',
+                cancelText: 'Batal'
+            });
+            if (!confirmed) return;
             const res = await apiAdminRequest(`{{ url('/admin/schedules') }}/${id}`, 'DELETE');
             if (!res.ok) {
                 showSyafeaAlert({ type: 'error', title: 'Gagal Menghapus', message: res.data.message || 'Terjadi kesalahan.' });
@@ -1072,7 +1101,14 @@
         }
 
         async function deleteMember(id) {
-            if (!confirm('Hapus akun penyewa/member ini?')) return;
+            const confirmed = await showSyafeaConfirm({
+                type: 'warning',
+                title: 'Hapus Akun Member?',
+                message: 'Akun member akan dihapus permanen, namun riwayat transaksi sebelumnya tetap tercatat di sistem.',
+                okText: 'Ya, Hapus',
+                cancelText: 'Batal'
+            });
+            if (!confirmed) return;
             const res = await apiAdminRequest(`{{ url('/admin/members') }}/${id}`, 'DELETE');
             if (!res.ok) {
                 showSyafeaAlert({ type: 'error', title: 'Gagal Menghapus', message: res.data.message || 'Terjadi kesalahan.' });

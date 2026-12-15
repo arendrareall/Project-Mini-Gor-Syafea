@@ -61,20 +61,34 @@ class Booking extends Model
     }
 
     /**
+     * Strictly parse start & end minutes from slot string e.g. "08:00 - 11:00 (Paket 3 Jam)".
+     */
+    public static function parseStrictTimeRange(string $timeStr): ?array
+    {
+        if (preg_match('/(\d{2})[:.](\d{2})\s*-\s*(\d{2})[:.](\d{2})/', $timeStr, $m)) {
+            $h1 = (int) $m[1];
+            $m1 = (int) $m[2];
+            $h2 = (int) $m[3];
+            $m2 = (int) $m[4];
+
+            if ($h1 <= 23 && $m1 <= 59 && $h2 <= 23 && $m2 <= 59) {
+                $start = ($h1 * 60) + $m1;
+                $end = ($h2 * 60) + $m2;
+                if ($end > $start) {
+                    return [$start, $end];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Parse start & end minutes from slot string e.g. "08:00 - 11:00 (Paket 3 Jam)".
      */
     public static function parseTimeRange(string $timeStr): array
     {
-        if (preg_match('/(\d{2})[:.](\d{2})\s*-\s*(\d{2})[:.](\d{2})/', $timeStr, $m)) {
-            $start = ((int) $m[1]) * 60 + ((int) $m[2]);
-            $end = ((int) $m[3]) * 60 + ((int) $m[4]);
-            if ($end > $start) {
-                return [$start, $end];
-            }
-        }
-
-        // Default fallback 1 hour if unparseable
-        return [480, 540];
+        return self::parseStrictTimeRange($timeStr) ?? [480, 540];
     }
 
     /**
@@ -85,7 +99,12 @@ class Booking extends Model
         [$start, $end] = self::parseTimeRange($timeStr);
         $hours = max(1, (int) round(($end - $start) / 60));
 
-        if ($hours >= 3 || str_contains($timeStr, '3 Jam')) {
+        if ($hours > 3) {
+            $base3 = $isMember ? 40000 : 50000;
+            $extra = ($hours - 3) * ($isMember ? 15000 : 20000);
+            return $base3 + $extra;
+        }
+        if ($hours === 3 || str_contains($timeStr, '3 Jam')) {
             return $isMember ? 40000 : 50000;
         }
         if ($hours === 2 || str_contains($timeStr, '2 Jam')) {
