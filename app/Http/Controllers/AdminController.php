@@ -88,6 +88,12 @@ class AdminController extends Controller
             return response()->json(['message' => 'Sesi admin telah berakhir.'], 401);
         }
 
+        if ($booking->status === 'Ditolak Admin') {
+            return response()->json([
+                'message' => 'Pesanan yang sudah ditolak admin tidak dapat diubah lagi.',
+            ], 422);
+        }
+
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'phone_number' => ['required', 'string', 'max:30'],

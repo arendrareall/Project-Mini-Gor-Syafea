@@ -757,9 +757,15 @@
                             <div class="flex flex-wrap items-center justify-center gap-1.5">
                                 ${actionButtonsHtml}
                                 ${printButtonHtml}
-                                <button type="button" onclick="openEditBookingModal(${item.id})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all" title="Ubah Data Pemesanan">
-                                    <i class="fa-solid fa-pen-to-square"></i>
-                                </button>
+                                ${isRejected ? `
+                                    <button type="button" disabled class="px-2.5 py-1.5 bg-slate-100 text-slate-400 font-bold text-xs rounded-xl border border-slate-200 cursor-not-allowed opacity-50" title="Pesanan yang sudah ditolak tidak dapat diedit">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                ` : `
+                                    <button type="button" onclick="openEditBookingModal(${item.id})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all" title="Ubah Data Pemesanan">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                `}
                                 <button type="button" onclick="deleteBooking(${item.id})" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition-all" title="Hapus Data Penyewaan">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
@@ -880,6 +886,14 @@
         function openEditBookingModal(bookingId) {
             const item = adminOrders.find(o => o.id === bookingId);
             if (!item) return;
+            if (item.status && item.status.includes('Ditolak')) {
+                showSyafeaAlert({
+                    type: 'error',
+                    title: 'Tidak Dapat Diedit',
+                    message: 'Pesanan yang sudah ditolak admin terkunci dan tidak dapat diubah.'
+                });
+                return;
+            }
             populateBookingTimeOptions();
             document.getElementById('editBookingId').value = item.id;
             document.getElementById('editBookingName').value = item.name || '';
