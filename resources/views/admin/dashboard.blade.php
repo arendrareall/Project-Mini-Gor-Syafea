@@ -91,7 +91,7 @@
                     <p class="text-muted small mb-0">Kelola dan verifikasi bukti transfer sewa lapangan dari pelanggan secara otomatis</p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <input type="date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm rounded-3">
+                    <input t/ype="date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm rounded-3">
                 </div>
             </div>
 
@@ -119,6 +119,7 @@
     <footer class="bg-white border-top py-3 text-center text-muted small">
         &copy; {{ date('Y') }} Mini GOR Syafea. Admin Management Panel.
     </footer>
+
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
