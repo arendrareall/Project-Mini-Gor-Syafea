@@ -1,107 +1,159 @@
 @extends('layouts.app')
 
-@section('title', 'Jadwal & Sewa Lapangan - Mini GOR Syafea')
+@section('title', 'Jadwal & Pemesanan Lapangan - Mini GOR Syafea')
 
 @section('content')
-<div class="container py-4" id="home">
+<div class="space-y-6" id="home">
     
-    <!-- BANNER STATUS PENGUNJUNG (GUEST / MEMBER) -->
-    <div id="bannerStatus" class="bg-gradient-banner text-white p-4 rounded-4 shadow-sm d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 mb-4">
-        <div class="d-flex align-items-center gap-3">
-            <div id="bannerIcon" class="rounded-3 bg-warning bg-opacity-25 text-warning d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                <i class="fa-solid fa-user-clock fs-4"></i>
-            </div>
-            <div>
-                <h5 id="bannerTitle" class="fw-bold mb-1 fs-6">Akses Tamu (Regular)</h5>
-                <p id="bannerDesc" class="small text-white-50 mb-0">Anda dapat memesan jadwal yang tersedia dan mengecek riwayat pesanan.</p>
-            </div>
-        </div>
-        <button type="button" onclick="openLoginModal()" id="btnActionBanner" class="btn btn-primary btn-sm fw-bold px-3 py-2 rounded-3 text-nowrap shadow-sm">
-            Login / Daftar Member
-        </button>
-    </div>
+    <!-- HERO SECTION DENGAN GRADASI TOSCA - BIRU - NAVY -->
+    <section class="bg-gradient-to-br from-navy-950 via-slate-900 to-blue-950 text-white p-7 sm:p-10 text-center rounded-3xl relative overflow-hidden shadow-xl border border-slate-800">
+        <!-- Background Lighting Orbs -->
+        <div class="absolute -top-16 -left-16 w-52 h-52 bg-tosca-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -right-16 w-52 h-52 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- HERO SECTION -->
-    <section class="white-card p-4 p-md-5 text-center glow-effect-light mb-4 position-relative overflow-hidden">
-        <div class="position-relative" style="z-index: 2;">
-            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary-subtle text-primary border border-primary-subtle small fw-bold text-uppercase mb-3">
-                <span class="dot-indicator online"></span> Sistem Booking Online Lapangan
+        <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-tosca-500/10 text-tosca-300 border border-tosca-500/30 text-xs font-bold tracking-wide uppercase">
+                <span class="w-2 h-2 rounded-full bg-tosca-400 animate-pulse"></span> Sistem Informasi Pencatatan Penyewaan
             </div>
-            <h1 class="display-5 fw-black text-dark tracking-tight mb-2 fw-bold">
-                SEWA LAPANGAN <br>
-                <span class="bg-gradient-hero">MINI GOR SYAFEA</span>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+                PENYEWAAN LAPANGAN <br>
+                <span class="bg-gradient-to-r from-tosca-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">MINI GOR SYAFEA</span>
             </h1>
-            <p class="lead text-secondary mb-0 pt-1 fs-6">
-                <strong class="text-dark">Buka Pukul 08.00 - 22.00 WIB</strong> — 
-                <span class="text-muted">Pilih paket atau jam sesuai kebutuhan Anda.</span>
+            <p class="text-xs sm:text-sm font-medium text-slate-300 leading-relaxed">
+                <strong class="text-white">Buka Setiap Hari 08.00 – 22.00 WIB</strong> • Badminton &amp; Voli • Bayar via QRIS / Transfer Bank.
+                <span class="block mt-1 text-tosca-300">Tersedia Paket 3 Jam Hemat &amp; Sewa Per Jam (Tarif Spesial &amp; Bebas Tanggal untuk Member).</span>
             </p>
+            <div class="pt-1">
+                <a href="#jadwal" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-tosca-500 via-cyan-500 to-blue-600 hover:opacity-95 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-tosca-500/25 transition-all">
+                    <i class="fa-solid fa-calendar-check"></i> Pilih Slot Jadwal
+                </a>
+            </div>
         </div>
     </section>
 
-    <!-- KONTROL KHUSUS MEMBER: PANEL CUSTOM JADWAL -->
-    <div id="memberScheduleControl" class="d-none white-card p-4 mb-4 border border-primary-subtle bg-primary-subtle bg-opacity-10">
-        <h5 class="fw-bold text-dark d-flex align-items-center gap-2 mb-2 fs-6">
-            <i class="fa-solid fa-sliders text-primary"></i> Panel Custom Jadwal Member
-        </h5>
-        <p class="small text-secondary mb-3">Sebagai member resmi, Anda bebas menentukan tanggal dan durasi jam sewa secara fleksibel.</p>
-        
-        <div class="row g-3">
-            <div class="col-12 col-md-4">
-                <label class="form-label small fw-bold text-uppercase text-secondary mb-1">Pilih Tanggal</label>
-                <input type="date" id="customDate" value="{{ date('Y-m-d') }}" class="form-control rounded-3">
+    <!-- BANNER KHUSUS MEMBER AKTIF (RINGKAS - HANYA TAMPIL JIKA LOGIN SEBAGAI MEMBER) -->
+    <div id="memberWelcomeBanner" class="hidden bg-gradient-to-r from-tosca-700 via-cyan-800 to-navy-900 text-white px-5 py-3 rounded-2xl flex-col sm:flex-row items-center justify-between gap-3 shadow-md border border-tosca-500/30">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-white/15 text-tosca-200 flex items-center justify-center border border-white/20">
+                <i class="fa-solid fa-award text-sm"></i>
             </div>
-            <div class="col-12 col-md-5">
-                <label class="form-label small fw-bold text-uppercase text-secondary mb-1">Pilih Durasi / Jam</label>
-                <select id="customTime" class="form-select rounded-3">
-                    <option value="08:00 - 11:00 (Paket 3 Jam)">Paket 3 Jam (08:00 - 11:00)</option>
-                    <option value="13:00 - 16:00 (Paket 3 Jam)">Paket 3 Jam (13:00 - 16:00)</option>
-                    <option value="16:00 - 19:00 (Paket 3 Jam)">Paket 3 Jam (16:00 - 19:00)</option>
-                    <option value="19:00 - 22:00 (Paket 3 Jam)">Paket 3 Jam (19:00 - 22:00)</option>
-                    <option value="08:00 - 09:00 (Per Jam)">Per Jam (08:00 - 09:00)</option>
-                    <option value="09:00 - 10:00 (Per Jam)">Per Jam (09:00 - 10:00)</option>
+            <div>
+                <h3 id="memberWelcomeTitle" class="text-sm font-bold text-white leading-tight">Halo, Member Syafea!</h3>
+                <p class="text-[11px] text-tosca-100">Hak akses Member aktif: bebas tanggal, custom durasi, &amp; diskon tarif.</p>
+            </div>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold text-tosca-100 whitespace-nowrap">
+            <i class="fa-solid fa-crown text-amber-300"></i> Prioritas Verifikasi Admin
+        </span>
+    </div>
+
+    <!-- KONTROL KHUSUS MEMBER: PANEL CUSTOM JADWAL -->
+    <div id="memberScheduleControl" class="hidden white-card p-5 sm:p-6 border border-tosca-200 bg-gradient-to-r from-tosca-50/50 to-cyan-50/50 glow-effect-tosca">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h4 class="text-sm font-bold text-navy-950 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-tosca-600"></i> Custom Jadwal &amp; Durasi Main (1 / 2 / 3 Jam)
+            </h4>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-tosca-100 text-tosca-800 border border-tosca-300 w-fit">
+                <i class="fa-solid fa-tag text-tosca-600"></i> Tarif Spesial Member
+            </span>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pilih Tanggal Sewa (Bebas Tanggal)</label>
+                <input type="date" id="customDate" value="{{ date('Y-m-d') }}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:border-tosca-500 focus:ring-2 focus:ring-tosca-400/20 cursor-pointer">
+            </div>
+            <div class="md:col-span-5">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pilih Durasi Jam Main</label>
+                <select id="customTime" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:border-tosca-500 focus:ring-2 focus:ring-tosca-400/20 cursor-pointer">
+                    <optgroup label="⚡ Pilihan 1 Jam (Khusus Member: Rp 15.000)">
+                        <option value="08:00 - 09:00 (1 Jam)">08:00 - 09:00 (1 Jam)</option>
+                        <option value="09:00 - 10:00 (1 Jam)">09:00 - 10:00 (1 Jam)</option>
+                        <option value="10:00 - 11:00 (1 Jam)">10:00 - 11:00 (1 Jam)</option>
+                        <option value="13:00 - 14:00 (1 Jam)">13:00 - 14:00 (1 Jam)</option>
+                        <option value="14:00 - 15:00 (1 Jam)">14:00 - 15:00 (1 Jam)</option>
+                        <option value="15:00 - 16:00 (1 Jam)">15:00 - 16:00 (1 Jam)</option>
+                        <option value="16:00 - 17:00 (1 Jam)">16:00 - 17:00 (1 Jam)</option>
+                        <option value="17:00 - 18:00 (1 Jam)">17:00 - 18:00 (1 Jam)</option>
+                        <option value="19:00 - 20:00 (1 Jam)">19:00 - 20:00 (1 Jam)</option>
+                        <option value="20:00 - 21:00 (1 Jam)">20:00 - 21:00 (1 Jam)</option>
+                        <option value="21:00 - 22:00 (1 Jam)">21:00 - 22:00 (1 Jam)</option>
+                    </optgroup>
+                    <optgroup label="🔥 Pilihan 2 Jam (Khusus Member: Rp 28.000)">
+                        <option value="08:00 - 10:00 (2 Jam)">08:00 - 10:00 (2 Jam)</option>
+                        <option value="10:00 - 12:00 (2 Jam)">10:00 - 12:00 (2 Jam)</option>
+                        <option value="13:00 - 15:00 (2 Jam)">13:00 - 15:00 (2 Jam)</option>
+                        <option value="15:00 - 17:00 (2 Jam)">15:00 - 17:00 (2 Jam)</option>
+                        <option value="17:00 - 19:00 (2 Jam)">17:00 - 19:00 (2 Jam)</option>
+                        <option value="19:00 - 21:00 (2 Jam)">19:00 - 21:00 (2 Jam)</option>
+                        <option value="20:00 - 22:00 (2 Jam)">20:00 - 22:00 (2 Jam)</option>
+                    </optgroup>
+                    <optgroup label="⭐ Pilihan 3 Jam Hemat (Khusus Member: Rp 40.000)">
+                        <option value="08:00 - 11:00 (Paket 3 Jam)" selected>08:00 - 11:00 (Paket 3 Jam)</option>
+                        <option value="13:00 - 16:00 (Paket 3 Jam)">13:00 - 16:00 (Paket 3 Jam)</option>
+                        <option value="16:00 - 19:00 (Paket 3 Jam)">16:00 - 19:00 (Paket 3 Jam)</option>
+                        <option value="19:00 - 22:00 (Paket 3 Jam)">19:00 - 22:00 (Paket 3 Jam)</option>
+                    </optgroup>
                 </select>
             </div>
-            <div class="col-12 col-md-3 d-flex align-items-end">
-                <button type="button" onclick="applyCustomSchedule()" class="btn btn-primary w-100 rounded-3 py-2 fw-bold small text-uppercase shadow-sm">
-                    <i class="fa-solid fa-check me-1"></i> Terapkan Jadwal
+            <div class="md:col-span-3 flex items-end">
+                <button type="button" onclick="applyCustomSchedule()" class="w-full py-2.5 bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md shadow-tosca-500/25 transition-all flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> Pesan Jadwal Custom
                 </button>
             </div>
         </div>
     </div>
 
     <!-- SECTION JADWAL TERSEDIA & FILTER TANGGAL -->
-    <section id="jadwal" class="mb-4">
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
+    <section id="jadwal" class="space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
             <div>
-                <h4 class="fw-bold text-dark d-flex align-items-center gap-2 mb-1 fs-5">
-                    <i class="fa-solid fa-calendar-check text-primary"></i> Cek Ketersediaan & Jadwal
-                </h4>
-                <p class="text-muted small mb-0">Pilih tanggal untuk melihat ketersediaan slot jam</p>
+                <h2 class="text-lg font-bold text-navy-950 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-tosca-600"></i> Ketersediaan Jadwal Lapangan
+                </h2>
+                <p class="text-xs text-slate-500">Pilih tanggal untuk melihat ketersediaan slot jam sewa lapangan</p>
             </div>
             
             <!-- FILTER TANGGAL TABEL -->
-            <div class="d-flex align-items-center gap-2 bg-white p-2 rounded-3 border shadow-sm">
-                <span class="small fw-bold text-secondary ps-2 text-nowrap">
-                    <i class="fa-regular fa-calendar text-primary me-1"></i> Tanggal Main:
-                </span>
-                <input type="date" id="tableDateFilter" value="{{ date('Y-m-d') }}" onchange="renderScheduleTable()" class="form-control form-control-sm border-0 bg-light rounded-2 fw-bold text-dark">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-sm w-fit">
+                    <span class="text-xs font-bold text-slate-600 whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-regular fa-calendar text-tosca-600"></i> Tanggal Main:
+                    </span>
+                    <input type="date" id="tableDateFilter" value="{{ date('Y-m-d') }}" onchange="handleDateInputChange(this.value)" class="text-xs font-bold text-navy-950 bg-slate-50 px-2 py-1 rounded-lg border-0 focus:outline-none cursor-pointer">
+                </div>
+                <div id="bookingLimitBadge"></div>
             </div>
         </div>
 
-        <!-- Tabel Jadwal Bootstrap 5 -->
+        <!-- TAMPILAN BARIS TANGGAL VISUAL (SESUAI CATATAN SHABRINA IT: SEMINGGU AVAIL, LEWAT SEMINGGU ABU-ABU) -->
+        <div class="white-card p-4 space-y-2.5 border border-slate-200/90 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <span class="text-xs font-extrabold text-navy-950 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-week text-tosca-600"></i> Pilihan Cepat Tanggal Main
+                </span>
+                <div id="dateStripLegend"></div>
+            </div>
+            <!-- Horizontal Scrollable Date Strip -->
+            <div id="dateStripContainer" class="flex items-stretch gap-2.5 overflow-x-auto py-2 px-1 scroll-smooth custom-scrollbar">
+                <!-- Diisi via JavaScript -->
+            </div>
+        </div>
+
+        <!-- Tabel Jadwal -->
         <div class="white-card overflow-hidden">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light text-uppercase small text-secondary">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-gradient-to-r from-slate-50 to-cyan-50/40 text-slate-600 uppercase font-bold tracking-wider border-b border-slate-200">
                         <tr>
-                            <th class="py-3 px-4">Tanggal</th>
-                            <th class="py-3 px-4">Jam / Paket</th>
-                            <th class="py-3 px-4">Harga</th>
-                            <th class="py-3 px-4">Status Ketersediaan</th>
-                            <th class="py-3 px-4 text-center">Aksi</th>
+                            <th class="py-3.5 px-4">Tanggal Sewa</th>
+                            <th class="py-3.5 px-4">Slot Jam Lapangan</th>
+                            <th class="py-3.5 px-4">Tarif Sewa</th>
+                            <th class="py-3.5 px-4">Status Lapangan</th>
+                            <th class="py-3.5 px-4 text-center">Aksi Pemesanan</th>
                         </tr>
                     </thead>
-                    <tbody id="scheduleTableBody" class="small">
+                    <tbody id="scheduleTableBody" class="divide-y divide-slate-100 font-medium text-slate-700">
                         <!-- Diisi secara dinamis via JS -->
                     </tbody>
                 </table>
@@ -114,115 +166,311 @@
 
 @section('scripts')
 <script>
-    const standardSlots = [
-        "08:00 - 11:00 (Paket 3 Jam)",
-        "13:00 - 16:00 (Paket 3 Jam)",
-        "16:00 - 19:00 (Paket 3 Jam)",
-        "19:00 - 22:00 (Paket 3 Jam)",
-        "08:00 - 09:00 (Per Jam)",
-        "09:00 - 10:00 (Per Jam)"
-    ];
+    const standardSlots = @json($standardSlots);
+    let activeBookings = @json($initialBookings);
+
+    const indonesianDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const indonesianMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     document.addEventListener('DOMContentLoaded', () => {
+        renderDateStrip();
         renderScheduleTable();
     });
 
+    function getActiveMemberName() {
+        return (window.APP_AUTH && window.APP_AUTH.memberName) ? window.APP_AUTH.memberName : null;
+    }
+
+    function formatYMD(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    // Tampilan Baris Tanggal Visual (Pilihan 14 Hari: 7 Hari Avail, >7 Hari Abu-abu bagi Non-Member)
+    function renderDateStrip() {
+        const stripContainer = document.getElementById('dateStripContainer');
+        const stripLegend = document.getElementById('dateStripLegend');
+        if (!stripContainer) return;
+
+        const dateInputEl = document.getElementById('tableDateFilter');
+        const selectedYMD = dateInputEl ? dateInputEl.value : formatYMD(new Date());
+        const isMember = !!getActiveMemberName();
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (stripLegend) {
+            if (isMember) {
+                stripLegend.innerHTML = `
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">
+                        <i class="fa-solid fa-crown text-amber-500"></i> Bebas Pilih Tanggal (Member)
+                    </span>
+                `;
+            } else {
+                stripLegend.innerHTML = `
+                    <div class="flex items-center gap-2 text-[11px]">
+                        <span class="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 7 Hari Avail
+                        </span>
+                        <span class="inline-flex items-center gap-1 font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-lg">
+                            <i class="fa-solid fa-lock text-[9px] text-slate-400"></i> >7 Hari Member Only
+                        </span>
+                    </div>
+                `;
+            }
+        }
+
+        let html = '';
+        for (let i = 0; i < 14; i++) {
+            const currentDay = new Date(today);
+            currentDay.setDate(today.getDate() + i);
+
+            const ymd = formatYMD(currentDay);
+            const dayName = indonesianDays[currentDay.getDay()];
+            const dayNum = currentDay.getDate();
+            const monthName = indonesianMonths[currentDay.getMonth()];
+            const dateFormatted = `${dayNum} ${monthName} ${currentDay.getFullYear()}`;
+            const isToday = (i === 0);
+            const isSelected = (ymd === selectedYMD);
+            const isLocked = (!isMember && i > 7);
+
+            if (isLocked) {
+                html += `
+                    <button type="button" onclick="showLockedDateAlert('${dateFormatted}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border border-slate-200 bg-slate-100/80 text-slate-400 opacity-60 hover:opacity-90 hover:border-slate-300 transition-all text-center cursor-not-allowed group relative flex flex-col justify-between" title="Terkunci: Hanya Member Syafea yang bisa booking tanggal ini">
+                        <div>
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">${dayName}</span>
+                            <span class="block text-sm font-extrabold text-slate-500 my-0.5">${dayNum} ${monthName}</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="inline-flex items-center justify-center gap-1 text-[9px] font-bold text-slate-500 bg-slate-200/90 px-1.5 py-0.5 rounded-md w-full">
+                                <i class="fa-solid fa-lock text-[8px] text-slate-400"></i> Kunci
+                            </span>
+                        </div>
+                    </button>
+                `;
+            } else if (isSelected) {
+                html += `
+                    <button type="button" onclick="selectDateFromStrip('${ymd}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border-2 border-tosca-500 bg-gradient-to-tr from-tosca-600 via-cyan-600 to-blue-600 text-white shadow-md shadow-tosca-500/30 scale-[1.02] text-center transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="block text-[10px] font-extrabold text-tosca-100 uppercase tracking-wider">${isToday ? 'Hari Ini' : dayName}</span>
+                            <span class="block text-sm font-black text-white my-0.5">${dayNum} ${monthName}</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="inline-flex items-center justify-center gap-1 text-[9px] font-black text-white bg-white/20 px-1.5 py-0.5 rounded-md w-full">
+                                <i class="fa-solid fa-check text-[8px]"></i> Dipilih
+                            </span>
+                        </div>
+                    </button>
+                `;
+            } else {
+                html += `
+                    <button type="button" onclick="selectDateFromStrip('${ymd}')" class="flex-shrink-0 w-24 sm:w-28 p-2.5 rounded-2xl border border-slate-200 bg-white hover:border-tosca-400 hover:bg-tosca-50/40 text-slate-700 shadow-xs hover:shadow-sm text-center transition-all group flex flex-col justify-between">
+                        <div>
+                            <span class="block text-[10px] font-bold text-slate-500 group-hover:text-tosca-600 uppercase tracking-wider">${isToday ? 'Hari Ini' : dayName}</span>
+                            <span class="block text-sm font-extrabold text-navy-950 group-hover:text-tosca-700 my-0.5">${dayNum} ${monthName}</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="inline-flex items-center justify-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md w-full">
+                                <i class="fa-solid fa-circle text-[5px] text-emerald-500"></i> Avail
+                            </span>
+                        </div>
+                    </button>
+                `;
+            }
+        }
+        stripContainer.innerHTML = html;
+    }
+
+    async function refreshBookingsForDate(ymd) {
+        try {
+            const resp = await fetch(`{{ route('booking.schedule') }}?date=${encodeURIComponent(ymd)}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (resp.ok) {
+                const payload = await resp.json();
+                activeBookings = activeBookings.filter(b => b.booking_date !== ymd).concat(payload.bookings || []);
+            }
+        } catch (e) {
+            // Fallback ke initialBookings jika koneksi terputus
+        }
+    }
+
+    async function selectDateFromStrip(ymd) {
+        const dateInputEl = document.getElementById('tableDateFilter');
+        if (dateInputEl) {
+            dateInputEl.value = ymd;
+        }
+        renderDateStrip();
+        await refreshBookingsForDate(ymd);
+        renderScheduleTable();
+    }
+
+    async function handleDateInputChange(ymd) {
+        renderDateStrip();
+        if (ymd) {
+            await refreshBookingsForDate(ymd);
+        }
+        renderScheduleTable();
+    }
+
+    async function showLockedDateAlert(dateStr) {
+        if (getActiveMemberName()) return;
+
+        const wantLogin = await showSyafeaConfirm({
+            type: 'lock',
+            title: `Tanggal ${dateStr} Terkunci`,
+            message: "Tamu biasa hanya dapat memesan slot maksimal 7 hari ke depan.\nMember Syafea bebas memesan tanggal berapa pun tanpa batas waktu.\n\nMasuk atau daftar sebagai Member sekarang?",
+            okText: 'Masuk / Daftar Member',
+            cancelText: 'Nanti Saja'
+        });
+
+        if (wantLogin && typeof openUnifiedLoginModal === 'function') {
+            openUnifiedLoginModal();
+        }
+    }
+
     function renderScheduleTable() {
-        const dateInput = document.getElementById('tableDateFilter').value;
-        const formattedDate = dateInput ? dateInput.split('-').reverse().join('-') : "{{ date('d-m-Y') }}";
+        const dateInputEl = document.getElementById('tableDateFilter');
+        const dateInput = dateInputEl.value || formatYMD(new Date());
+        const formattedDate = dateInput.split('-').reverse().join('-');
         const tbody = document.getElementById('scheduleTableBody');
-        const isMember = localStorage.getItem('syafea_member');
-        let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
+        const isMember = !!getActiveMemberName();
+        const limitBadge = document.getElementById('bookingLimitBadge');
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const maxGuest = new Date(today);
+        maxGuest.setDate(today.getDate() + 7);
+
+        const chosenDate = new Date(dateInput + 'T00:00:00');
+        let isOutOfGuestLimit = false;
+
+        if (isMember) {
+            dateInputEl.removeAttribute('min');
+            dateInputEl.removeAttribute('max');
+            if (limitBadge) limitBadge.innerHTML = '';
+        } else {
+            dateInputEl.min = formatYMD(today);
+            dateInputEl.max = formatYMD(maxGuest);
+
+            if (chosenDate < today || chosenDate > maxGuest) {
+                isOutOfGuestLimit = true;
+            }
+
+            if (limitBadge) {
+                limitBadge.innerHTML = isOutOfGuestLimit
+                    ? `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-triangle-exclamation"></i> Tanggal Terkunci: Tamu maks 7 hari ke depan!</span>`
+                    : '';
+            }
+        }
 
         tbody.innerHTML = "";
 
         standardSlots.forEach((time) => {
-            let isBooked = history.some(item => {
-                return item.schedule.includes(formattedDate) && item.schedule.includes(time) && !item.status.includes('Ditolak');
-            });
+            let isBooked = isScheduleBooked(dateInput, time);
 
             let isPaket3Jam = time.includes("Paket 3 Jam");
-            let priceVal, priceHtml;
+            let priceHtml;
 
             if (isPaket3Jam) {
-                priceVal = isMember ? "Rp 40.000" : "Rp 50.000";
                 priceHtml = isMember 
-                    ? `<span class="text-decoration-line-through text-muted small me-1">Rp 50.000</span> <span class="text-success fw-bold">Rp 40.000</span> <span class="badge bg-success-subtle text-success border border-success-subtle">Member</span>`
-                    : `<span class="fw-bold text-dark">Rp 50.000</span> <span class="badge bg-secondary-subtle text-secondary">Umum</span>`;
+                    ? `<span class="line-through text-slate-400 text-[11px] mr-1">Rp 50.000</span> <span class="text-tosca-600 font-bold">Rp 40.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
+                    : `<span class="font-bold text-navy-950">Rp 50.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
             } else {
-                priceVal = isMember ? "Rp 15.000" : "Rp 20.000";
                 priceHtml = isMember 
-                    ? `<span class="text-decoration-line-through text-muted small me-1">Rp 20.000</span> <span class="text-success fw-bold">Rp 15.000</span> <span class="badge bg-success-subtle text-success border border-success-subtle">Member</span>`
-                    : `<span class="fw-bold text-dark">Rp 20.000</span> <span class="badge bg-secondary-subtle text-secondary">Umum</span>`;
+                    ? `<span class="line-through text-slate-400 text-[11px] mr-1">Rp 20.000</span> <span class="text-tosca-600 font-bold">Rp 15.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
+                    : `<span class="font-bold text-navy-950">Rp 20.000</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
             }
 
-            let statusHtml = isBooked 
-                ? `<span class="badge bg-secondary-subtle text-secondary px-3 py-1.5 rounded-pill"><span class="dot-indicator busy"></span> Penuh</span>`
-                : `<span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill"><span class="dot-indicator online"></span> Tersedia</span>`;
+            let statusHtml, actionHtml;
 
-            let actionHtml = isBooked
-                ? `<button disabled class="btn btn-sm btn-secondary disabled px-3 py-1.5 rounded-3 fw-bold small text-uppercase"><i class="fa-solid fa-lock me-1"></i> Penuh</button>`
-                : `<button onclick="bookSpecificSlot('${formattedDate}', '${time}', '${priceVal}')" class="btn btn-sm btn-primary px-3 py-1.5 rounded-3 fw-bold small text-uppercase shadow-sm"><i class="fa-solid fa-cart-plus me-1"></i> PESAN SLOT</button>`;
+            if (isOutOfGuestLimit) {
+                statusHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-500 border border-slate-300"><i class="fa-solid fa-lock mr-1 text-slate-400"></i> Khusus Member</span>`;
+                actionHtml = `<button disabled class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 bg-slate-200 cursor-not-allowed uppercase"><i class="fa-solid fa-ban mr-1"></i> Khusus Member</button>`;
+            } else if (isBooked) {
+                statusHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200"><span class="dot-indicator busy"></span> Penuh</span>`;
+                actionHtml = `<button disabled class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 bg-slate-100 cursor-not-allowed uppercase"><i class="fa-solid fa-lock mr-1"></i> Penuh</button>`;
+            } else {
+                statusHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r from-tosca-50 to-cyan-50 text-tosca-700 border border-tosca-200"><span class="dot-indicator online"></span> Tersedia</span>`;
+                actionHtml = `<button onclick="bookSpecificSlot('${dateInput}', '${time}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 shadow-sm shadow-tosca-500/25 transition-all uppercase"><i class="fa-solid fa-cart-plus mr-1"></i> PESAN SLOT</button>`;
+            }
 
             tbody.innerHTML += `
-                <tr class="${isBooked ? 'table-light' : ''}">
-                    <td class="py-3 px-4"><div class="d-flex align-items-center gap-2"><i class="fa-regular fa-calendar-days text-primary"></i><span class="fw-semibold text-dark">${formattedDate}</span></div></td>
-                    <td class="py-3 px-4"><span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-2 font-monospace">${time}</span></td>
-                    <td class="py-3 px-4">${priceHtml}</td>
-                    <td class="py-3 px-4">${statusHtml}</td>
-                    <td class="py-3 px-4 text-center">${actionHtml}</td>
+                <tr class="hover:bg-slate-50/80 transition-colors ${isOutOfGuestLimit ? 'bg-slate-100/50 opacity-50' : (isBooked ? 'bg-slate-50/40 opacity-70' : '')}">
+                    <td class="py-3.5 px-4"><div class="flex items-center gap-2"><i class="fa-regular fa-calendar-days text-tosca-600"></i><span class="font-bold text-navy-950">${formattedDate}</span></div></td>
+                    <td class="py-3.5 px-4"><span class="inline-block px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800 font-mono text-[11px]">${time}</span></td>
+                    <td class="py-3.5 px-4">${priceHtml}</td>
+                    <td class="py-3.5 px-4">${statusHtml}</td>
+                    <td class="py-3.5 px-4 text-center">${actionHtml}</td>
                 </tr>
             `;
         });
     }
 
-    function applyCustomSchedule() {
+    async function applyCustomSchedule() {
         const selectedDate = document.getElementById('customDate').value;
         const selectedTime = document.getElementById('customTime').value;
-        const formattedDate = selectedDate.split('-').reverse().join('-');
-        
-        const isMember = localStorage.getItem('syafea_member');
-        let priceVal = selectedTime.includes("Paket 3 Jam") 
-            ? (isMember ? "Rp 40.000" : "Rp 50.000") 
-            : (isMember ? "Rp 15.000" : "Rp 20.000");
+        if (!selectedDate) {
+            showSyafeaAlert({ type: 'warning', title: 'Tanggal Belum Dipilih', message: 'Silakan pilih tanggal main terlebih dahulu.' });
+            return;
+        }
 
-        if (isScheduleBooked(formattedDate, selectedTime)) {
-            alert("❌ Maaf, jadwal pada tanggal dan jam tersebut sudah penuh/dipesan! Silakan pilih jam atau tanggal lain.");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const chosen = new Date(selectedDate + 'T00:00:00');
+        if (chosen < today) {
+            showSyafeaAlert({ type: 'warning', title: 'Tanggal Tidak Valid', message: 'Tidak dapat memilih tanggal yang sudah lewat.' });
+            return;
+        }
+
+        await refreshBookingsForDate(selectedDate);
+
+        if (isScheduleBooked(selectedDate, selectedTime)) {
+            showSyafeaAlert({ type: 'error', title: 'Jadwal Bentrok', message: 'Maaf, jam tersebut bertabrakan dengan jadwal yang sudah dipesan! Silakan pilih jam atau tanggal lain.' });
             return;
         }
 
         document.getElementById('tableDateFilter').value = selectedDate;
+        renderDateStrip();
         renderScheduleTable();
-        bookSpecificSlot(formattedDate, selectedTime, priceVal);
+        bookSpecificSlot(selectedDate, selectedTime);
     }
 
-    function isScheduleBooked(date, time) {
-        let history = JSON.parse(localStorage.getItem('syafea_history')) || [];
-        return history.some(item => {
-            return item.schedule.includes(date) && item.schedule.includes(time) && !item.status.includes('Ditolak');
+    function parseTimeRange(str) {
+        if (!str) return null;
+        const m = str.match(/(\d{2})[:.](\d{2})\s*-\s*(\d{2})[:.](\d{2})/);
+        if (!m) return null;
+        return {
+            start: parseInt(m[1], 10) * 60 + parseInt(m[2], 10),
+            end: parseInt(m[3], 10) * 60 + parseInt(m[4], 10)
+        };
+    }
+
+    function isScheduleBooked(ymdDate, time) {
+        const targetRange = parseTimeRange(time);
+
+        return activeBookings.some(item => {
+            if (item.booking_date !== ymdDate) return false;
+            if (item.status && item.status.includes('Ditolak')) return false;
+
+            if (targetRange && item.start_minutes != null && item.end_minutes != null) {
+                return targetRange.start < item.end_minutes && targetRange.end > item.start_minutes;
+            }
+            return item.booking_time === time;
         });
     }
 
-    function bookSpecificSlot(date, time, price) {
-        if (isScheduleBooked(date, time)) {
-            alert("❌ Slot ini sudah penuh dipesan pengguna lain.");
+    function bookSpecificSlot(ymdDate, time) {
+        if (isScheduleBooked(ymdDate, time)) {
+            showSyafeaAlert({ type: 'error', title: 'Slot Penuh', message: 'Slot ini sudah penuh dipesan pengguna lain.' });
             renderScheduleTable();
             return;
         }
 
-        const isMember = localStorage.getItem('syafea_member');
-        const type = isMember ? `Member (${isMember})` : "Tamu (Regular)";
-
-        const bookingData = {
-            date: date,
-            time: time,
-            price: price,
-            type: type,
-            isMember: !!isMember
-        };
-        localStorage.setItem('syafea_active_booking', JSON.stringify(bookingData));
-
-        window.location.href = "{{ route('booking.create') }}";
+        const url = `{{ route('booking.create') }}?date=${encodeURIComponent(ymdDate)}&time=${encodeURIComponent(time)}`;
+        window.location.href = url;
     }
 </script>
 @endsection
