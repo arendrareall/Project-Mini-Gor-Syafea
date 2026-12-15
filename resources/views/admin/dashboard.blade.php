@@ -161,6 +161,70 @@
         </div>
     </div>
 
+    <!-- MODAL EDIT DATA PEMESANAN (FITUR 2.5) -->
+    <div id="editBookingModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-2xl relative space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-black text-navy-950">Ubah Data Pemesanan</h3>
+                <button type="button" onclick="closeEditBookingModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleUpdateBooking(event)" class="space-y-3 text-left">
+                <input type="hidden" id="editBookingId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Penyewa</label>
+                    <input type="text" id="editBookingName" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. Telepon</label>
+                    <input type="text" id="editBookingPhone" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tanggal Main</label>
+                        <input type="date" id="editBookingDate" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Slot / Jam Main</label>
+                        <input type="text" id="editBookingTime" required placeholder="08:00 - 11:00 (Paket 3 Jam)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditBookingModal()" class="w-1/2 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl text-xs font-bold bg-tosca-600 text-white hover:bg-tosca-700">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT DATA PENYEWA / MEMBER (FITUR 1.2) -->
+    <div id="editMemberModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-2xl relative space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-black text-navy-950">Ubah Data Penyewa (Member)</h3>
+                <button type="button" onclick="closeEditMemberModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleUpdateMember(event)" class="space-y-3 text-left">
+                <input type="hidden" id="editMemberId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Lengkap</label>
+                    <input type="text" id="editMemberName" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. WhatsApp / Telepon</label>
+                    <input type="text" id="editMemberPhone" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email</label>
+                    <input type="email" id="editMemberEmail" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditMemberModal()" class="w-1/2 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl text-xs font-bold bg-tosca-600 text-white hover:bg-tosca-700">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- KONTEN ADMIN (TERSEMBUNYI SAMPAI LOGIN BERHASIL) -->
     <div id="adminContent" style="display:none;" class="flex-grow flex flex-col justify-between">
 
@@ -199,8 +263,8 @@
         <!-- MAIN CONTENT -->
         <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full space-y-6 flex-grow">
             
-            <!-- Quick Stats Admin -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Quick Stats Admin + Rekap Pembayaran Admin (Fitur 3.4) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-xs font-bold uppercase text-slate-500 block mb-0.5">Total Daftar Penyewaan</span>
@@ -231,10 +295,32 @@
                         <i class="fa-solid fa-circle-check"></i>
                     </div>
                 </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase text-emerald-700 block mb-0.5">Rekap Pembayaran (ACC)</span>
+                        <h3 id="statTotalRevenue" class="text-xl font-black text-emerald-700">Rp 0</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
             </div>
 
-            <!-- Tabel Daftar Penyewaan & Verifikasi -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <!-- TAB NAVIGASI MENU ADMIN -->
+            <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs w-fit">
+                <button type="button" id="tabBtnOrders" onclick="switchAdminTab('orders')" class="px-4 py-2 rounded-xl text-xs font-bold bg-navy-950 text-white transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-clipboard-list"></i> Penyewaan &amp; Verifikasi
+                </button>
+                <button type="button" id="tabBtnSchedules" onclick="switchAdminTab('schedules')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-days"></i> Kelola Jadwal Lapangan
+                </button>
+                <button type="button" id="tabBtnMembers" onclick="switchAdminTab('members')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-users"></i> Kelola Data Penyewa
+                </button>
+            </div>
+
+            <!-- PANEL 1: TABEL DAFTAR PENYEWAAN & VERIFIKASI -->
+            <div id="panelOrders" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-0.5">
@@ -263,12 +349,85 @@
                                 <th class="py-3.5 px-4">Total Biaya</th>
                                 <th class="py-3.5 px-4">Bukti Pembayaran</th>
                                 <th class="py-3.5 px-4">Status Pembayaran</th>
-                                <th class="py-3.5 px-4 text-center">Aksi Verifikasi & Cetak Nota</th>
+                                <th class="py-3.5 px-4 text-center">Aksi Verifikasi, Kelola &amp; Nota</th>
                             </tr>
                         </thead>
                         <tbody id="adminTableBody" class="divide-y divide-slate-100 font-medium text-slate-700">
                             <!-- Diisi via JS -->
                         </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PANEL 2: KELOLA JADWAL LAPANGAN (FITUR 2.1, 2.2, 2.3) -->
+            <div id="panelSchedules" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-navy-950 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-tosca-600"></i> Kelola Slot Jadwal Lapangan
+                        </h2>
+                        <p class="text-xs text-slate-500">Tambah, ubah, aktif/nonaktifkan, atau hapus slot jadwal standar Mini GOR Syafea.</p>
+                    </div>
+                </div>
+
+                <form onsubmit="handleSaveSchedule(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <input type="hidden" id="scheduleEditId">
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nama Lapangan</label>
+                        <input type="text" id="scheduleCourtName" value="Lapangan Utama Mini GOR Syafea" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jam Mulai (08:00-21:00)</label>
+                        <input type="time" id="scheduleStartTime" value="11:00" min="08:00" max="21:00" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Durasi (Jam)</label>
+                        <input type="number" id="scheduleDuration" min="1" max="5" value="2" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <button type="submit" id="scheduleSubmitBtn" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-tosca-600 hover:bg-tosca-700 text-white">+ Tambah Slot</button>
+                        <button type="button" id="scheduleCancelBtn" onclick="resetScheduleForm()" class="hidden py-2 px-3 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">Batal</button>
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">Label Slot</th>
+                                <th class="py-3 px-4">Lapangan</th>
+                                <th class="py-3 px-4">Jam Operasional</th>
+                                <th class="py-3 px-4">Durasi</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleAdminTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PANEL 3: KELOLA DATA PENYEWA / MEMBER (FITUR 1.2, 1.3) -->
+            <div id="panelMembers" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+                <div>
+                    <h2 class="text-lg font-bold text-navy-950 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-tosca-600"></i> Kelola Data Penyewa (Akun Member)
+                    </h2>
+                    <p class="text-xs text-slate-500">Ubah profil atau hapus akun member terdaftar pada sistem.</p>
+                </div>
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">Nama Lengkap</th>
+                                <th class="py-3 px-4">No. WhatsApp</th>
+                                <th class="py-3 px-4">Email</th>
+                                <th class="py-3 px-4">Total Pesanan</th>
+                                <th class="py-3 px-4">Bergabung</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberAdminTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
@@ -285,6 +444,8 @@
         const IS_ADMIN_LOGGED_IN = @json($isAdminLoggedIn);
         let activeAdminName = @json($adminStaffName);
         let adminOrders = @json($initialOrders);
+        let adminSchedules = @json($initialSchedules);
+        let adminMembers = @json($initialMembers);
         const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -296,18 +457,25 @@
             }
         });
 
-        async function postAdminJson(url, payload) {
-            const resp = await fetch(url, {
-                method: 'POST',
+        async function apiAdminRequest(url, method, payload = null) {
+            const opts = {
+                method,
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': CSRF_TOKEN
-                },
-                body: JSON.stringify(payload)
-            });
+                }
+            };
+            if (payload !== null) {
+                opts.body = JSON.stringify(payload);
+            }
+            const resp = await fetch(url, opts);
             const data = await resp.json().catch(() => ({}));
             return { ok: resp.ok, status: resp.status, data };
+        }
+
+        async function postAdminJson(url, payload) {
+            return apiAdminRequest(url, 'POST', payload);
         }
 
         async function handleAdminLogin(e) {
@@ -348,6 +516,28 @@
             document.getElementById('adminContent').style.display = 'flex';
             updateAdminNameUI();
             renderAdminOrders();
+            renderAdminSchedules();
+            renderAdminMembers();
+        }
+
+        function switchAdminTab(tab) {
+            const tabs = {
+                orders: ['tabBtnOrders', 'panelOrders'],
+                schedules: ['tabBtnSchedules', 'panelSchedules'],
+                members: ['tabBtnMembers', 'panelMembers'],
+            };
+            Object.entries(tabs).forEach(([key, [btnId, panelId]]) => {
+                const btn = document.getElementById(btnId);
+                const panel = document.getElementById(panelId);
+                if (!btn || !panel) return;
+                if (key === tab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-navy-950 text-white transition-all flex items-center gap-1.5';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-1.5';
+                }
+            });
         }
 
         let pendingAdminRedirectUrl = null;
@@ -421,6 +611,7 @@
             let pendingCount = 0;
             let memberPendingCount = 0;
             let verifiedCount = 0;
+            let verifiedRevenue = 0;
 
             if (!adminOrders || adminOrders.length === 0) {
                 tbody.innerHTML = `
@@ -438,8 +629,10 @@
                 const isVerified = !!(item.status && item.status.includes('Terverifikasi'));
                 const isRejected = !!(item.status && item.status.includes('Ditolak'));
 
-                if (isVerified) verifiedCount++;
-                else if (isPending) {
+                if (isVerified) {
+                    verifiedCount++;
+                    verifiedRevenue += Number(item.price_numeric || 0);
+                } else if (isPending) {
                     pendingCount++;
                     if (isMember) memberPendingCount++;
                 }
@@ -559,9 +752,15 @@
                             ${statusBadgeHtml}
                         </td>
                         <td class="py-3.5 px-4 text-center">
-                            <div class="flex items-center justify-center gap-2">
+                            <div class="flex flex-wrap items-center justify-center gap-1.5">
                                 ${actionButtonsHtml}
                                 ${printButtonHtml}
+                                <button type="button" onclick="openEditBookingModal(${item.id})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all" title="Ubah Data Pemesanan">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" onclick="deleteBooking(${item.id})" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition-all" title="Hapus Data Penyewaan">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -575,6 +774,8 @@
                 subtextEl.innerText = memberPendingCount > 0 ? `(${memberPendingCount} Member Prioritas)` : '';
             }
             document.getElementById('statVerifiedOrders').innerText = verifiedCount;
+            const revEl = document.getElementById('statTotalRevenue');
+            if (revEl) revEl.innerText = 'Rp ' + verifiedRevenue.toLocaleString('id-ID');
         }
 
         async function verifyOrder(bookingId, newStatus) {
@@ -660,6 +861,226 @@
             }
 
             window.open(item.receipt_url, '_blank', 'width=650,height=780');
+        }
+
+        function escHtml(v) {
+            return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        // === KELOLA DATA PEMESANAN (FITUR 2.5, 2.6) ===
+        function openEditBookingModal(bookingId) {
+            const item = adminOrders.find(o => o.id === bookingId);
+            if (!item) return;
+            document.getElementById('editBookingId').value = item.id;
+            document.getElementById('editBookingName').value = item.name || '';
+            document.getElementById('editBookingPhone').value = item.phone || '';
+            document.getElementById('editBookingDate').value = item.booking_date || '';
+            document.getElementById('editBookingTime').value = item.booking_time || '';
+            const modal = document.getElementById('editBookingModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditBookingModal() {
+            const modal = document.getElementById('editBookingModal');
+            if (modal) { modal.classList.remove('flex'); modal.classList.add('hidden'); }
+        }
+
+        async function handleUpdateBooking(e) {
+            e.preventDefault();
+            const id = document.getElementById('editBookingId').value;
+            const res = await apiAdminRequest(`{{ url('/admin/bookings') }}/${id}`, 'PUT', {
+                full_name: document.getElementById('editBookingName').value.trim(),
+                phone_number: document.getElementById('editBookingPhone').value.trim(),
+                booking_date: document.getElementById('editBookingDate').value,
+                booking_time: document.getElementById('editBookingTime').value.trim(),
+            });
+            if (!res.ok) {
+                showSyafeaAlert({ type: 'error', title: 'Gagal Mengubah Pesanan', message: res.data.message || 'Periksa kembali input jadwal.' });
+                return;
+            }
+            adminOrders = res.data.orders || adminOrders;
+            closeEditBookingModal();
+            renderAdminOrders();
+            showSyafeaAlert({ type: 'success', title: 'Pesanan Diperbarui', message: res.data.message });
+        }
+
+        async function deleteBooking(bookingId) {
+            if (!confirm('Hapus permanen data penyewaan ini?')) return;
+            const res = await apiAdminRequest(`{{ url('/admin/bookings') }}/${bookingId}`, 'DELETE');
+            if (!res.ok) {
+                showSyafeaAlert({ type: 'error', title: 'Gagal Menghapus', message: res.data.message || 'Terjadi kesalahan.' });
+                return;
+            }
+            adminOrders = res.data.orders || adminOrders;
+            renderAdminOrders();
+            showSyafeaAlert({ type: 'success', title: 'Pesanan Dihapus', message: res.data.message });
+        }
+
+        // === KELOLA JADWAL LAPANGAN (FITUR 2.1, 2.2, 2.3) ===
+        function renderAdminSchedules() {
+            const tbody = document.getElementById('scheduleAdminTableBody');
+            if (!tbody) return;
+            if (!adminSchedules || adminSchedules.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400 italic">Belum ada slot jadwal terdaftar.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = adminSchedules.map(s => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-navy-950">${escHtml(s.slot_label)}</td>
+                    <td class="py-3 px-4 text-slate-600">${escHtml(s.court_name)}</td>
+                    <td class="py-3 px-4">${escHtml(s.start_time)} - ${escHtml(s.end_time)} WIB</td>
+                    <td class="py-3 px-4">${s.duration_hours} Jam</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                            ${s.is_active ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-center space-x-1">
+                        <button type="button" onclick="editSchedule(${s.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
+                        <button type="button" onclick="toggleScheduleStatus(${s.id})" class="px-2.5 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold">${s.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                        <button type="button" onclick="deleteSchedule(${s.id})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editSchedule(id) {
+            const s = adminSchedules.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('scheduleEditId').value = s.id;
+            document.getElementById('scheduleCourtName').value = s.court_name;
+            document.getElementById('scheduleStartTime').value = s.start_time;
+            document.getElementById('scheduleDuration').value = s.duration_hours;
+            document.getElementById('scheduleSubmitBtn').innerText = 'Simpan Perubahan';
+            document.getElementById('scheduleCancelBtn').classList.remove('hidden');
+        }
+
+        function resetScheduleForm() {
+            document.getElementById('scheduleEditId').value = '';
+            document.getElementById('scheduleCourtName').value = 'Lapangan Utama Mini GOR Syafea';
+            document.getElementById('scheduleStartTime').value = '11:00';
+            document.getElementById('scheduleDuration').value = '2';
+            document.getElementById('scheduleSubmitBtn').innerText = '+ Tambah Slot';
+            document.getElementById('scheduleCancelBtn').classList.add('hidden');
+        }
+
+        async function handleSaveSchedule(e) {
+            e.preventDefault();
+            const id = document.getElementById('scheduleEditId').value;
+            const existing = id ? adminSchedules.find(x => String(x.id) === String(id)) : null;
+            const payload = {
+                court_name: document.getElementById('scheduleCourtName').value.trim(),
+                start_time: document.getElementById('scheduleStartTime').value,
+                duration_hours: Number(document.getElementById('scheduleDuration').value),
+                is_active: existing ? !!existing.is_active : true,
+            };
+            const url = id ? `{{ url('/admin/schedules') }}/${id}` : `{{ url('/admin/schedules') }}`;
+            const res = await apiAdminRequest(url, id ? 'PUT' : 'POST', payload);
+            if (!res.ok) {
+                showSyafeaAlert({ type: 'error', title: 'Gagal Menyimpan Jadwal', message: res.data.message || 'Periksa kembali jam operasional (08:00-22:00).' });
+                return;
+            }
+            adminSchedules = res.data.schedules || adminSchedules;
+            resetScheduleForm();
+            renderAdminSchedules();
+            showSyafeaAlert({ type: 'success', title: 'Jadwal Disimpan', message: res.data.message });
+        }
+
+        async function toggleScheduleStatus(id) {
+            const s = adminSchedules.find(x => x.id === id);
+            if (!s) return;
+            const res = await apiAdminRequest(`{{ url('/admin/schedules') }}/${id}`, 'PUT', {
+                court_name: s.court_name,
+                start_time: s.start_time,
+                duration_hours: s.duration_hours,
+                is_active: !s.is_active,
+            });
+            if (!res.ok) return;
+            adminSchedules = res.data.schedules || adminSchedules;
+            renderAdminSchedules();
+        }
+
+        async function deleteSchedule(id) {
+            if (!confirm('Hapus slot jadwal lapangan ini?')) return;
+            const res = await apiAdminRequest(`{{ url('/admin/schedules') }}/${id}`, 'DELETE');
+            if (!res.ok) {
+                showSyafeaAlert({ type: 'error', title: 'Gagal Menghapus', message: res.data.message || 'Terjadi kesalahan.' });
+                return;
+            }
+            adminSchedules = res.data.schedules || adminSchedules;
+            renderAdminSchedules();
+            showSyafeaAlert({ type: 'success', title: 'Jadwal Dihapus', message: res.data.message });
+        }
+
+        // === KELOLA DATA PENYEWA / MEMBER (FITUR 1.2, 1.3) ===
+        function renderAdminMembers() {
+            const tbody = document.getElementById('memberAdminTableBody');
+            if (!tbody) return;
+            if (!adminMembers || adminMembers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400 italic">Belum ada penyewa member terdaftar.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = adminMembers.map(m => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-navy-950">${escHtml(m.name)}</td>
+                    <td class="py-3 px-4">${escHtml(m.phone || '-')}</td>
+                    <td class="py-3 px-4 text-slate-600">${escHtml(m.email)}</td>
+                    <td class="py-3 px-4 font-semibold">${m.bookings_count || 0}x</td>
+                    <td class="py-3 px-4 text-slate-500">${escHtml(m.joined_at)}</td>
+                    <td class="py-3 px-4 text-center space-x-1">
+                        <button type="button" onclick="openEditMemberModal(${m.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
+                        <button type="button" onclick="deleteMember(${m.id})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openEditMemberModal(id) {
+            const m = adminMembers.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('editMemberId').value = m.id;
+            document.getElementById('editMemberName').value = m.name || '';
+            document.getElementById('editMemberPhone').value = m.phone || '';
+            document.getElementById('editMemberEmail').value = m.email || '';
+            const modal = document.getElementById('editMemberModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditMemberModal() {
+            const modal = document.getElementById('editMemberModal');
+            if (modal) { modal.classList.remove('flex'); modal.classList.add('hidden'); }
+        }
+
+        async function handleUpdateMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('editMemberId').value;
+            const res = await apiAdminRequest(`{{ url('/admin/members') }}/${id}`, 'PUT', {
+                name: document.getElementById('editMemberName').value.trim(),
+                phone: document.getElementById('editMemberPhone').value.trim(),
+                email: document.getElementById('editMemberEmail').value.trim(),
+            });
+            if (!res.ok) {
+                showSyafeaAlert({ type: 'error', title: 'Gagal Mengubah Penyewa', message: res.data.message || 'Periksa kembali input data.' });
+                return;
+            }
+            adminMembers = res.data.members || adminMembers;
+            closeEditMemberModal();
+            renderAdminMembers();
+            showSyafeaAlert({ type: 'success', title: 'Data Penyewa Diperbarui', message: res.data.message });
+        }
+
+        async function deleteMember(id) {
+            if (!confirm('Hapus akun penyewa/member ini?')) return;
+            const res = await apiAdminRequest(`{{ url('/admin/members') }}/${id}`, 'DELETE');
+            if (!res.ok) {
+                showSyafeaAlert({ type: 'error', title: 'Gagal Menghapus', message: res.data.message || 'Terjadi kesalahan.' });
+                return;
+            }
+            adminMembers = res.data.members || adminMembers;
+            renderAdminMembers();
+            showSyafeaAlert({ type: 'success', title: 'Data Penyewa Dihapus', message: res.data.message });
         }
     </script>
     @include('partials.ui-alert')

@@ -30,11 +30,21 @@ Route::post('/admin/logout', [AuthController::class, 'logoutAdmin'])->name('auth
 Route::post('/owner/login', [AuthController::class, 'loginOwner'])->name('auth.owner.login');
 Route::post('/owner/logout', [AuthController::class, 'logoutOwner'])->name('auth.owner.logout');
 
-// Rute Admin Panel (Verifikasi Pembayaran, Lihat Bukti, Cetak Nota Resmi)
+// Rute Admin Panel (Verifikasi Pembayaran, Kelola Jadwal, Penyewa, Pemesanan, Nota Resmi)
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('index');
     Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
     Route::post('/verify/{booking}', [AdminController::class, 'verify'])->name('verify');
+    Route::put('/bookings/{booking}', [AdminController::class, 'updateBooking'])->name('bookings.update');
+    Route::delete('/bookings/{booking}', [AdminController::class, 'destroyBooking'])->name('bookings.destroy');
+
+    Route::post('/schedules', [AdminController::class, 'storeSchedule'])->name('schedules.store');
+    Route::put('/schedules/{schedule}', [AdminController::class, 'updateSchedule'])->name('schedules.update');
+    Route::delete('/schedules/{schedule}', [AdminController::class, 'destroySchedule'])->name('schedules.destroy');
+
+    Route::put('/members/{user}', [AdminController::class, 'updateMember'])->name('members.update');
+    Route::delete('/members/{user}', [AdminController::class, 'destroyMember'])->name('members.destroy');
+
     Route::get('/bukti/{booking}', [AdminController::class, 'proof'])->name('proof');
     Route::get('/nota/{booking}', [AdminController::class, 'receipt'])->name('receipt');
 });
