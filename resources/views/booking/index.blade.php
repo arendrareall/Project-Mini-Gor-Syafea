@@ -61,7 +61,7 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div class="md:col-span-4">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pilih Tanggal Sewa (Bebas Tanggal)</label>
-                <input type="date" id="customDate" value="{{ date('Y-m-d') }}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:border-tosca-500 focus:ring-2 focus:ring-tosca-400/20 cursor-pointer">
+                <input type="date" id="customDate" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:border-tosca-500 focus:ring-2 focus:ring-tosca-400/20 cursor-pointer">
             </div>
             <div class="md:col-span-5">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pilih Durasi Jam Main</label>
@@ -371,8 +371,8 @@
         standardSlots.forEach((time) => {
             let isBooked = isScheduleBooked(dateInput, time);
 
-            const parsedRange = parseSlotTimeRange(time);
-            const durHours = Math.max(1, Math.round((parsedRange[1] - parsedRange[0]) / 60));
+            const parsedRange = parseTimeRange(time);
+            const durHours = parsedRange ? Math.max(1, Math.round((parsedRange.end - parsedRange.start) / 60)) : 1;
             let umumPrice = 20000;
             let memberPrice = 15000;
             if (durHours > 3) {
@@ -389,6 +389,8 @@
             const priceHtml = isMember
                 ? `<span class="line-through text-slate-400 text-[11px] mr-1">${formatRp(umumPrice)}</span> <span class="text-tosca-600 font-bold">${formatRp(memberPrice)}</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-tosca-50 text-tosca-700 border border-tosca-200">Member</span>`
                 : `<span class="font-bold text-navy-950">${formatRp(umumPrice)}</span> <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Umum</span>`;
+            const safeTimeAttr = String(time).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const safeTimeHtml = String(time).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
             let statusHtml, actionHtml;
 
@@ -400,13 +402,13 @@
                 actionHtml = `<button disabled class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 bg-slate-100 cursor-not-allowed uppercase"><i class="fa-solid fa-lock mr-1"></i> Penuh</button>`;
             } else {
                 statusHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r from-tosca-50 to-cyan-50 text-tosca-700 border border-tosca-200"><span class="dot-indicator online"></span> Tersedia</span>`;
-                actionHtml = `<button onclick="bookSpecificSlot('${dateInput}', '${time}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 shadow-sm shadow-tosca-500/25 transition-all uppercase"><i class="fa-solid fa-cart-plus mr-1"></i> PESAN SLOT</button>`;
+                actionHtml = `<button onclick="bookSpecificSlot('${dateInput}', '${safeTimeAttr}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-tosca-500 via-cyan-600 to-blue-600 hover:opacity-95 shadow-sm shadow-tosca-500/25 transition-all uppercase"><i class="fa-solid fa-cart-plus mr-1"></i> PESAN SLOT</button>`;
             }
 
             tbody.innerHTML += `
                 <tr class="hover:bg-slate-50/80 transition-colors ${isOutOfGuestLimit ? 'bg-slate-100/50 opacity-50' : (isBooked ? 'bg-slate-50/40 opacity-70' : '')}">
                     <td class="py-3.5 px-4"><div class="flex items-center gap-2"><i class="fa-regular fa-calendar-days text-tosca-600"></i><span class="font-bold text-navy-950">${formattedDate}</span></div></td>
-                    <td class="py-3.5 px-4"><span class="inline-block px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800 font-mono text-[11px]">${time}</span></td>
+                    <td class="py-3.5 px-4"><span class="inline-block px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800 font-mono text-[11px]">${safeTimeHtml}</span></td>
                     <td class="py-3.5 px-4">${priceHtml}</td>
                     <td class="py-3.5 px-4">${statusHtml}</td>
                     <td class="py-3.5 px-4 text-center">${actionHtml}</td>
