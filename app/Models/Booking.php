@@ -98,9 +98,10 @@ class Booking extends Model
     /**
      * Check whether a requested date & time range overlaps any active/pending booking.
      */
-    public static function hasTimeOverlap(string $ymdDate, int $startMinutes, int $endMinutes): bool
+    public static function hasTimeOverlap(string $ymdDate, int $startMinutes, int $endMinutes, ?int $excludeBookingId = null): bool
     {
         return self::query()
+            ->when($excludeBookingId, fn ($q) => $q->where('id', '!=', $excludeBookingId))
             ->whereDate('booking_date', $ymdDate)
             ->where('status', '!=', 'Ditolak Admin')
             ->where('start_minutes', '<', $endMinutes)

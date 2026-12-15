@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Schedule;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class BookingController extends Controller
 
         return view('booking.index', [
             'selectedDate' => $selectedDate,
-            'standardSlots' => self::STANDARD_SLOTS,
+            'standardSlots' => $this->getStandardSlots(),
             'initialBookings' => $activeBookings,
         ]);
     }
@@ -118,8 +119,9 @@ class BookingController extends Controller
         $memberName = $request->session()->get('member_name');
         $isMember = (bool) $memberName;
 
+        $slots = $this->getStandardSlots();
         $dateYmd = $request->query('date', Carbon::today()->format('Y-m-d'));
-        $slotTime = $request->query('time', self::STANDARD_SLOTS[0]);
+        $slotTime = $request->query('time', $slots[0] ?? self::STANDARD_SLOTS[0]);
 
         try {
             $parsedDate = Carbon::parse($dateYmd)->startOfDay();
@@ -250,6 +252,26 @@ class BookingController extends Controller
         }
 
         return redirect()->route('booking.index')->with('success', "Pemesanan {$booking->booking_code} berhasil dikirim! Status: Menunggu ACC Admin.");
+    }
+
+    private function getStandardSlots(): array
+    {
+        try {
+            $slots = Schedule::query()
+                ->where('is_active', true)
+                ->orderByDesc('duration_hours')
+                ->orderBy('start_time')
+                ->pluck('slot_label')
+                ->all();
+
+            if (! empty($slots)) {
+                return $slots;
+            }
+        } catch (\Throwable $e) {
+            // Fallback ke konstanta jika tabel schedules belum dimigrasi
+        }
+
+        return self::STANDARD_SLOTS;
     }
 
     private function getActiveBookingsPayload(): array
