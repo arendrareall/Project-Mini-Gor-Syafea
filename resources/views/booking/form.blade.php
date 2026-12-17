@@ -127,70 +127,29 @@
             <!-- ========================================== -->
             <div id="paymentDetailContainer">
                 
-                <!-- 1. KOTAK SIMULASI QRIS -->
+                <!-- 1. KOTAK QRIS RESMI GEDUNG OLAHRAGA SYAFEA -->
                 <div id="qrisBox" class="p-5 bg-white border-2 border-tosca-200 rounded-3xl text-center shadow-sm my-3 space-y-3">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gradient-to-r from-tosca-600 to-cyan-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
                             <i class="fa-solid fa-qrcode"></i> QRIS STANDAR NASIONAL
                         </span>
-                        <span class="text-[10px] text-slate-400 font-mono">NMID: ID1029384756201</span>
+                        <span class="text-[10px] text-slate-500 font-mono font-semibold">NMID: ID1026601022696</span>
                     </div>
                     
                     <div>
-                        <h4 class="font-black text-navy-950 text-base">MINI GOR SYAFEA</h4>
-                        <p class="text-[11px] text-slate-500">Sistem Pembayaran Instan Semua E-Wallet & Mobile Banking</p>
+                        <h4 class="font-black text-navy-950 text-base">GEDUNG OLAHRAGA SYAFEA</h4>
+                        <p class="text-[11px] text-slate-500">Satu QRIS untuk Semua • Scan via m-Banking &amp; E-Wallet</p>
                     </div>
 
-                    <!-- Gambar Simulasi QR Code QRIS -->
-                    <div class="inline-block p-3.5 bg-white border-2 border-navy-950 rounded-2xl shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" class="block mx-auto">
-                            <!-- Background -->
-                            <rect width="160" height="160" fill="#ffffff"/>
-                            <!-- Top-Left Target -->
-                            <rect x="10" y="10" width="40" height="40" fill="#0f172a" rx="4"/>
-                            <rect x="18" y="18" width="24" height="24" fill="#ffffff" rx="2"/>
-                            <rect x="24" y="24" width="12" height="12" fill="#0f172a"/>
-                            <!-- Top-Right Target -->
-                            <rect x="110" y="10" width="40" height="40" fill="#0f172a" rx="4"/>
-                            <rect x="118" y="18" width="24" height="24" fill="#ffffff" rx="2"/>
-                            <rect x="124" y="24" width="12" height="12" fill="#0f172a"/>
-                            <!-- Bottom-Left Target -->
-                            <rect x="10" y="110" width="40" height="40" fill="#0f172a" rx="4"/>
-                            <rect x="18" y="118" width="24" height="24" fill="#ffffff" rx="2"/>
-                            <rect x="24" y="124" width="12" height="12" fill="#0f172a"/>
-                            <!-- Data Bits Pattern -->
-                            <rect x="60" y="15" width="8" height="8" fill="#0f172a"/>
-                            <rect x="75" y="15" width="8" height="16" fill="#0f172a"/>
-                            <rect x="90" y="20" width="8" height="8" fill="#0f172a"/>
-                            <rect x="60" y="35" width="16" height="8" fill="#0f172a"/>
-                            <rect x="85" y="35" width="12" height="12" fill="#0f172a"/>
-                            <rect x="15" y="60" width="8" height="16" fill="#0f172a"/>
-                            <rect x="30" y="65" width="12" height="8" fill="#0f172a"/>
-                            <rect x="50" y="55" width="8" height="8" fill="#0f172a"/>
-                            <rect x="65" y="60" width="12" height="12" fill="#0f172a"/>
-                            <rect x="85" y="55" width="15" height="8" fill="#0f172a"/>
-                            <rect x="110" y="60" width="8" height="15" fill="#0f172a"/>
-                            <rect x="125" y="65" width="12" height="8" fill="#0f172a"/>
-                            <rect x="140" y="55" width="8" height="8" fill="#0f172a"/>
-                            <rect x="60" y="80" width="18" height="8" fill="#0f172a"/>
-                            <rect x="85" y="80" width="8" height="18" fill="#0f172a"/>
-                            <rect x="100" y="85" width="12" height="8" fill="#0f172a"/>
-                            <rect x="120" y="80" width="8" height="8" fill="#0f172a"/>
-                            <rect x="135" y="85" width="15" height="8" fill="#0f172a"/>
-                            <rect x="60" y="105" width="8" height="12" fill="#0f172a"/>
-                            <rect x="75" y="110" width="15" height="8" fill="#0f172a"/>
-                            <rect x="100" y="105" width="8" height="8" fill="#0f172a"/>
-                            <rect x="115" y="110" width="18" height="8" fill="#0f172a"/>
-                            <rect x="60" y="130" width="12" height="15" fill="#0f172a"/>
-                            <rect x="80" y="135" width="8" height="8" fill="#0f172a"/>
-                            <rect x="95" y="125" width="15" height="12" fill="#0f172a"/>
-                            <rect x="120" y="130" width="8" height="15" fill="#0f172a"/>
-                            <rect x="135" y="125" width="15" height="8" fill="#0f172a"/>
-                            <!-- Center Volleyball Badge -->
-                            <rect x="66" y="66" width="28" height="28" fill="#ffffff" rx="6" stroke="#0d9488" stroke-width="2"/>
-                            <circle cx="80" cy="80" r="9" fill="#0d9488"/>
-                            <path d="M76 80 Q80 75 84 80 M80 76 Q85 80 80 84" stroke="#ffffff" stroke-width="1.5" fill="none"/>
-                        </svg>
+                    <!-- Gambar QRIS Resmi Mini GOR Syafea -->
+                    <div class="inline-block p-2.5 bg-white border-2 border-slate-200 rounded-2xl shadow-sm">
+                        <img src="{{ asset('images/qris-syafea.jpg') }}" alt="QRIS Resmi Gedung Olahraga Syafea" class="w-64 sm:w-72 max-w-full h-auto rounded-xl mx-auto block">
+                    </div>
+
+                    <div>
+                        <a href="{{ asset('images/qris-syafea.jpg') }}" download="QRIS-Mini-GOR-Syafea.jpg" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-tosca-700 bg-tosca-50 hover:bg-tosca-100 border border-tosca-200 transition-all">
+                            <i class="fa-solid fa-download"></i> Unduh Gambar QRIS
+                        </a>
                     </div>
 
                     <div class="bg-gradient-to-r from-tosca-50 to-cyan-50 p-2.5 rounded-xl border border-tosca-200">
